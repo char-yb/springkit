@@ -15,7 +15,7 @@ SpringKit supports macOS and Linux. Choose one installation method.
 
 SpringKit ships its [Homebrew formula](Formula/springkit.rb) in this repository. **Already installed with Homebrew?** [Check your tap before upgrading](#migrate-an-existing-homebrew-installation).
 
-For a first install, run both commands together so Homebrew uses the SpringKit source repository.
+For a first install, copy the **entire line**. The explicit URL tells Homebrew where to find the formula. Running the install command alone on a new machine would look for the retired tap repository.
 
 ```sh
 brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew install char-yb/springkit/springkit
@@ -25,17 +25,20 @@ Homebrew verifies the source checksum and builds SpringKit with Rust. The first 
 
 #### Migrate an existing Homebrew installation
 
-The tap name stayed the same, but its GitHub address changed. Check the address of Homebrew's local copy. Cargo users can skip this section.
+The old tap repository has been removed. If `brew update` reports `Repository not found` for SpringKit, migrate the local tap before retrying. You can keep your installed CLI and generated projects. Cargo users can skip this section.
+
+Check the address stored in Homebrew's local copy. This works even when the old remote is unavailable.
 
 ```sh
-tap="$(brew --repository char-yb/springkit)"
-git -C "$tap" config --get remote.origin.url
+tap="$(brew --repository char-yb/springkit)" &&
+git -C "$tap" config --local --get remote.origin.url
 ```
 
 | Repository in the URL | Next step |
 | --- | --- |
 | `char-yb/springkit` | Already configured. [Upgrade normally](#upgrade-or-remove-springkit). |
 | `char-yb/homebrew-springkit` | Follow the one-time migration below. |
+| No local tap directory | Use the [first install command](#homebrew) to register the source repository. |
 
 Keep the same terminal open. Check that the tap is on a clean `main` branch with no local commits ahead of the remote and no branch named `springkit-legacy`. If the address is unfamiliar or any check fails, stop and review your local changes before continuing.
 
@@ -44,10 +47,10 @@ git -C "$tap" status -sb
 git -C "$tap" branch -vv
 ```
 
-Switch the tap to the source repository, keep the old branch as `springkit-legacy`, and upgrade. This changes only Homebrew's copy of the tap and the installed CLI. Your generated projects stay in place.
+Switch the tap to the source repository, keep the old branch as `springkit-legacy`, and upgrade. The first command skips Homebrew's automatic update for that command only, so it can change the remote before fetching updates.
 
 ```sh
-brew tap --custom-remote char-yb/springkit https://github.com/char-yb/springkit.git &&
+HOMEBREW_NO_AUTO_UPDATE=1 brew tap --custom-remote char-yb/springkit https://github.com/char-yb/springkit.git &&
 git -C "$tap" branch -m main springkit-legacy &&
 git -C "$tap" switch -c main --track origin/main &&
 brew upgrade char-yb/springkit/springkit
