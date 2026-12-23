@@ -13,15 +13,59 @@ SpringKit supports macOS and Linux. Choose one installation method.
 
 ### Homebrew
 
+SpringKit ships its [Homebrew formula](Formula/springkit.rb) in this repository. **Already installed with Homebrew?** [Check your tap before upgrading](#migrate-an-existing-homebrew-installation).
+
+For a first install, run both commands together so Homebrew uses the SpringKit source repository.
+
 ```sh
-brew install char-yb/springkit/springkit
+brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew install char-yb/springkit/springkit
 ```
 
-Homebrew automatically adds the [SpringKit tap](https://github.com/char-yb/homebrew-springkit), verifies the source checksum and builds SpringKit with Rust. The first installation may take a few minutes.
+Homebrew verifies the source checksum and builds SpringKit with Rust. The first installation may take a few minutes. Run `springkit` for help or `springkit init` to create a project.
 
-Run `springkit` to see the command guide or `springkit init` to create your first project.
+#### Migrate an existing Homebrew installation
 
-The [Homebrew tap](https://github.com/char-yb/homebrew-springkit/actions/workflows/update-formula.yml) checks for new stable GitHub Releases every 30 minutes. To update your local installation, run `brew update` and then `brew upgrade char-yb/springkit/springkit`. To remove it, run `brew uninstall char-yb/springkit/springkit` followed by `brew untap char-yb/springkit`. Your generated projects stay in place.
+The tap name stayed the same, but its GitHub address changed. Check the address of Homebrew's local copy. Cargo users can skip this section.
+
+```sh
+tap="$(brew --repository char-yb/springkit)"
+git -C "$tap" config --get remote.origin.url
+```
+
+| Repository in the URL | Next step |
+| --- | --- |
+| `char-yb/springkit` | Already configured. [Upgrade normally](#upgrade-or-remove-springkit). |
+| `char-yb/homebrew-springkit` | Follow the one-time migration below. |
+
+Keep the same terminal open. Check that the tap is on a clean `main` branch with no local commits ahead of the remote and no branch named `springkit-legacy`. If the address is unfamiliar or any check fails, stop and review your local changes before continuing.
+
+```sh
+git -C "$tap" status -sb
+git -C "$tap" branch -vv
+```
+
+Switch the tap to the source repository, keep the old branch as `springkit-legacy`, and upgrade. This changes only Homebrew's copy of the tap and the installed CLI. Your generated projects stay in place.
+
+```sh
+brew tap --custom-remote char-yb/springkit https://github.com/char-yb/springkit.git &&
+git -C "$tap" branch -m main springkit-legacy &&
+git -C "$tap" switch -c main --track origin/main &&
+brew upgrade char-yb/springkit/springkit
+```
+
+Verify that the address is `https://github.com/char-yb/springkit.git` and the installed version matches the [current formula](Formula/springkit.rb). If the version differs, run `type -a springkit` to check whether another installation comes first on your `PATH`.
+
+```sh
+git -C "$tap" config --get remote.origin.url
+springkit --version
+springkit init --help
+```
+
+#### Upgrade or remove SpringKit
+
+For subsequent upgrades, run `brew update && brew upgrade char-yb/springkit/springkit`.
+
+To remove SpringKit, run `brew uninstall char-yb/springkit/springkit` followed by `brew untap char-yb/springkit`.
 
 ### Cargo
 
@@ -139,7 +183,7 @@ Confirmation sends an encoded form to Spring Initializr. A failed generation kee
 
 Set the same version in `Cargo.toml` and `Cargo.lock`, then publish a stable GitHub Release with a matching tag such as `v0.2.0`. A Git tag alone does not trigger a formula update. Drafts and prereleases are ignored.
 
-The [tap workflow](https://github.com/char-yb/homebrew-springkit/actions/workflows/update-formula.yml) maintains the formula in `char-yb/homebrew-springkit`. Use **Run workflow** there for an immediate check. If GitHub disables scheduled runs after 60 days of inactivity in the tap, re-enable the workflow in Actions.
+The [Homebrew workflow](https://github.com/char-yb/springkit/actions/workflows/update-formula.yml) runs when a stable release is published. It checks the highest stable release against the archived Cargo files, computes the SHA-256 checksum and commits the updated [formula](Formula/springkit.rb) to `main` in this repository. It also checks for missed releases twice an hour and when the updater changes. Confirm that the formula points to the new release before announcing Homebrew availability.
 
 ## Development
 
