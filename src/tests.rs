@@ -86,3 +86,11 @@ fn overrides_and_validation() {
         assert!(draft.problem().is_some());
     }
 }
+
+#[test]
+fn java_release_status_distinguishes_unknown_versions() {
+    use crate::security::java_status;
+    assert_eq!(java_status("21"), "LTS");
+    assert_eq!(java_status("27"), "non-LTS");
+    assert_eq!(java_status("99"), "LTS unknown");
+}
