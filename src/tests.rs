@@ -87,10 +87,222 @@ fn overrides_and_validation() {
     }
 }
 
+use crate::app::Key::*;
+use crate::app::{App, Effect, Mode};
+
+#[test]
+fn keyboard_flow() {
+    let mut a = App::new(sample());
+    a.compatible(1, ["web".into(), "data-jpa".into()].into());
+    a.row = 7;
+    a.key(Enter);
+    a.key(Char('X'));
+    a.key(Esc);
+    assert_eq!(a.draft.get(Setting::ArtifactId), "demo");
+    a.key(Tab);
+    for query in ["web", "DATA JPA"] {
+        a.key(Char('/'));
+        for c in query.chars() {
+            assert_eq!(a.key(Char(c)), Effect::None);
+        }
+        a.key(Enter);
+        a.key(Char(' '));
+    }
+    assert_eq!(a.draft.form()["dependencies"], "data-jpa,web");
+    a.key(Enter);
+    assert_eq!(a.mode, Mode::Review);
+    assert_eq!(a.key(Enter), Effect::Generate);
+    assert_eq!(a.key(Enter), Effect::None);
+    assert_eq!(a.key(Esc), Effect::Cancel);
+    assert_eq!(a.draft.selected.len(), 2);
+    a.key(Esc);
+    a.key(Esc);
+    a.key(Esc);
+    assert_eq!(a.mode, Mode::Discard);
+}
+
+#[test]
+fn stale_compatibility_cannot_unblock() {
+    let mut a = App::new(sample());
+    a.draft.selected.insert("web".into());
+    a.row = 2;
+    assert_eq!(a.key(Right), Effect::Fetch);
+    assert!(a.blocker().is_some());
+    a.compatible(2, Default::default());
+    assert!(a.blocker().unwrap().contains("web"));
+    a.key(Right);
+    a.compatible(1, ["web".into()].into());
+    assert!(a.blocker().is_some());
+    a.compatible(3, ["web".into()].into());
+    a.compatible(2, Default::default());
+    assert!(a.blocker().is_none());
+}
+
+#[test]
+fn layout_keeps_focus_on_resize() {
+    use ratatui::{Terminal, backend::TestBackend};
+    let mut a = App::new(sample());
+    a.row = 11;
+    for (w, h, expected) in [
+        (100, 26, "Dependencies"),
+        (42, 12, "Package"),
+        (25, 8, "Resize"),
+    ] {
+        let mut t = Terminal::new(TestBackend::new(w, h)).unwrap();
+        t.draw(|f| {
+            crate::ui::draw(f, &a);
+        })
+        .unwrap();
+        let text: String = t
+            .backend()
+            .buffer()
+            .content
+            .iter()
+            .map(|c| c.symbol())
+            .collect();
+        assert!(text.contains(expected), "{text}");
+    }
+}
+
+#[test]
+fn incompatible_selection_is_easy_to_remove_after_a_filtered_search() {
+    let mut app = App::new(sample());
+    app.draft.selected.insert("web".into());
+    app.query = "jpa".into();
+    app.row = 2;
+    app.key(Right);
+    app.compatible(2, ["data-jpa".into()].into());
+    app.key(Tab);
+    assert_eq!(app.results()[app.hit], 0);
+    app.key(Char(' '));
+    assert!(app.draft.selected.is_empty());
+    assert!(app.blocker().is_none());
+}
+
+#[test]
+fn edits_handle_unicode_and_cancelled_choices() {
+    let mut app = App::new(sample());
+    app.key(Enter);
+    app.key(Down);
+    app.key(Esc);
+    assert_eq!(app.draft.get(Setting::Build), "maven-project");
+    app.row = 9;
+    app.key(Enter);
+    for key in [
+        Char('한'),
+        Char('文'),
+        Left,
+        Backspace,
+        Char('A'),
+        End,
+        Char('é'),
+        Enter,
+    ] {
+        app.key(key);
+    }
+    assert_eq!(app.draft.get(Setting::Description), "A文é");
+}
+
+#[test]
+fn advisories_require_explicit_consent() {
+    let mut app = App::new(sample());
+    app.mode = Mode::Generating;
+    app.finish_check(vec!["example:library 1.0 - CVE-2099-1234".into()]);
+    assert_eq!(app.key(Enter), Effect::None);
+    assert_eq!(app.key(Char('n')), Effect::Cancel);
+    assert_eq!(app.mode, Mode::Review);
+    app.mode = Mode::Generating;
+    app.finish_check(vec!["Incomplete check".into()]);
+    assert_eq!(app.key(Char('y')), Effect::Publish);
+    assert_ne!(app.key(Char('y')), Effect::Publish);
+}
+
 #[test]
 fn java_release_status_distinguishes_unknown_versions() {
     use crate::security::java_status;
     assert_eq!(java_status("21"), "LTS");
     assert_eq!(java_status("27"), "non-LTS");
     assert_eq!(java_status("99"), "LTS unknown");
+}
+
+#[test]
+fn only_offered_lts_java_versions_are_selectable() {
+    let mut draft = sample();
+    let java = draft
+        .fields
+        .iter_mut()
+        .find(|f| f.key == Setting::JavaVersion)
+        .unwrap();
+    java.value = "27".into();
+    java.choices[0].id = "27".into();
+    let app = App::new(draft);
+    let java = app
+        .draft
+        .fields
+        .iter()
+        .find(|f| f.key == Setting::JavaVersion)
+        .unwrap();
+    assert_eq!(java.choices.len(), 1);
+    assert_eq!(java.value, java.choices[0].id);
+    assert_ne!(java.value, "27");
+}
+
+fn screen_text(app: &App) -> String {
+    let mut t = ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 18)).unwrap();
+    t.draw(|frame| {
+        crate::ui::draw(frame, app);
+    })
+    .unwrap();
+    t.backend()
+        .buffer()
+        .content
+        .iter()
+        .map(|c| c.symbol())
+        .collect()
+}
+
+#[test]
+fn missing_java_never_claims_lts() {
+    let mut draft = sample();
+    let java = draft
+        .fields
+        .iter_mut()
+        .find(|f| f.key == Setting::JavaVersion)
+        .unwrap();
+    java.value = "27".into();
+    java.choices.clear();
+    let mut app = App::new(draft);
+    app.mode = Mode::Review;
+    assert_eq!(app.key(Enter), Effect::None);
+    assert!(screen_text(&app).contains("No Java LTS available"));
+}
+
+#[test]
+fn consent_is_visible_and_bound_to_one_scan() {
+    let mut app = App::new(sample());
+    app.compatible(1, Default::default());
+    app.mode = Mode::Review;
+    for warning in ["CVE-2025-48924", "New result"] {
+        assert_eq!(app.key(Enter), Effect::Generate);
+        app.finish_check(vec![warning.into()]);
+        let display = screen_text(&app);
+        assert!(
+            display.contains(warning)
+                && display.contains("Default: No")
+                && display.contains("Y Save anyway")
+        );
+        assert_eq!(app.key(Enter), Effect::None);
+        assert_eq!(app.key(Esc), Effect::Cancel);
+        assert!(app.warnings.is_empty());
+    }
+}
+
+#[test]
+fn single_dependency_uses_singular_count() {
+    let mut app = App::new(sample());
+    app.compatible(1, ["web".into()].into());
+    app.key(Char('/'));
+    app.key(Char('w'));
+    app.key(Enter);
+    assert!(screen_text(&app).contains("(1 result)"));
 }
