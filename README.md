@@ -13,13 +13,13 @@ SpringKit supports macOS and Linux. Choose one installation method.
 
 ### Homebrew
 
-Register the SpringKit repository as a [custom tap](https://docs.brew.sh/Taps), then install the formula by its full name. Homebrew downloads the pinned source, checks its SHA-256 and builds it with Rust. The first installation may take a few minutes.
-
 ```sh
-brew tap char-yb/springkit https://github.com/char-yb/springkit.git
 brew install char-yb/springkit/springkit
-springkit --version
 ```
+
+Homebrew automatically adds the [SpringKit tap](https://github.com/char-yb/homebrew-springkit), verifies the source checksum and builds SpringKit with Rust. The first installation may take a few minutes.
+
+Run `springkit` to see the command guide or `springkit init` to create your first project.
 
 To update, run `brew update` and then `brew upgrade char-yb/springkit/springkit`. To remove it, run `brew uninstall char-yb/springkit/springkit` followed by `brew untap char-yb/springkit`. Your generated projects stay in place.
 
