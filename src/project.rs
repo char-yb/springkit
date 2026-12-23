@@ -14,6 +14,8 @@ pub const MAX_EXPANDED: u64 = 128 << 20;
 const MAX_ENTRIES: usize = 4096;
 
 pub fn check_destination(dest: &Path) -> Result<()> {
+    let parent = dest.parent().context("Missing output directory")?;
+    ensure!(parent.is_dir(), "Choose an existing parent folder");
     match dest.symlink_metadata() {
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
         Err(e) => Err(e.into()),

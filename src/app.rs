@@ -25,6 +25,7 @@ pub enum Key {
 pub enum Mode {
     Browse,
     Edit,
+    Folder { from_review: bool },
     Choose,
     Search,
     Review,
@@ -39,6 +40,8 @@ pub enum Mode {
 pub enum Effect {
     None,
     Fetch,
+    PickFolder,
+    ApplyFolder,
     Generate,
     Publish,
     Cancel,
@@ -60,6 +63,8 @@ pub struct App {
     pub fetch_error: Option<String>,
     pub warnings: Vec<String>,
     pub failure: String,
+    pub parent: String,
+    pub folder_error: Option<String>,
     pub destination_error: Option<String>,
     pub scroll: usize,
     initial: Form,
@@ -84,9 +89,21 @@ impl App {
             fetch_error: None,
             warnings: vec![],
             failure: String::new(),
+            parent: ".".into(),
+            folder_error: None,
             destination_error: None,
             scroll: 0,
         }
+    }
+
+    pub fn destination(&self) -> std::path::PathBuf {
+        std::path::Path::new(&self.parent).join(self.draft.get(Setting::ArtifactId))
+    }
+
+    pub fn set_folder_input(&mut self, value: String) {
+        self.input = value;
+        self.cursor = self.input.len();
+        self.folder_error = None;
     }
 
     pub fn finish_check(&mut self, warnings: Vec<String>) {
@@ -161,7 +178,33 @@ impl App {
     }
 
     pub fn key(&mut self, k: Key) -> Effect {
+        if matches!(self.mode, Mode::Browse | Mode::Review) && matches!(k, Char('p' | 'P')) {
+            self.mode = Mode::Folder {
+                from_review: self.mode == Mode::Review,
+            };
+            self.set_folder_input(if self.parent == "." {
+                String::new()
+            } else {
+                self.parent.clone()
+            });
+            return Effect::None;
+        }
         match self.mode {
+            Mode::Folder { from_review } => match k {
+                Esc => {
+                    self.mode = if from_review {
+                        Mode::Review
+                    } else {
+                        Mode::Browse
+                    }
+                }
+                Tab => return Effect::PickFolder,
+                Enter => return Effect::ApplyFolder,
+                _ => {
+                    self.folder_error = None;
+                    return self.edit(k);
+                }
+            },
             Mode::Discard => match k {
                 Enter => return Effect::Quit,
                 Esc => self.mode = Mode::Browse,
@@ -236,7 +279,9 @@ impl App {
                 self.query.clear();
                 self.hit = 0;
             }
-            Esc if self.initial != self.draft.form() => self.mode = Mode::Discard,
+            Esc if self.parent != "." || self.initial != self.draft.form() => {
+                self.mode = Mode::Discard
+            }
             Esc => return Effect::Quit,
             Tab => self.dependencies_focused = !self.dependencies_focused,
             Char('/') => {

@@ -1,6 +1,5 @@
 //! Drive terminal input and asynchronous requests. Only this thread publishes.
 use crate::app::Key::{Char, Enter, Esc};
-use crate::domain::Setting;
 use crate::security::Catalog;
 use crate::{
     app::{App, Effect, Mode},
@@ -12,6 +11,7 @@ use crate::{
 use anyhow::Result;
 use std::{path::PathBuf, time::Duration};
 
+mod folder;
 mod tasks;
 use tasks::{Tasks, completed, spawn};
 
@@ -38,11 +38,20 @@ pub fn run() -> Result<Option<PathBuf>> {
                 redraw = true;
                 let effect = app.key(code);
                 if app.mode == Mode::Review {
-                    app.destination_error = project::check_destination(&destination(&app))
+                    app.destination_error = project::check_destination(&app.destination())
                         .err()
                         .map(|e| e.to_string());
                 }
                 match effect {
+                    Effect::PickFolder => {
+                        match folder::pick() {
+                            Ok(Some(path)) => app.set_folder_input(path),
+                            Ok(None) => {}
+                            Err(e) => app.folder_error = Some(e.to_string()),
+                        }
+                        screen.clear()?;
+                    }
+                    Effect::ApplyFolder => folder::apply(&mut app),
                     Effect::Quit => return Ok(None),
                     Effect::Fetch => tasks.fetch(&app, &api),
                     Effect::Publish => match tasks.publish(&app) {
@@ -73,10 +82,6 @@ pub fn run() -> Result<Option<PathBuf>> {
             }
         }
     }
-}
-
-fn destination(app: &App) -> PathBuf {
-    PathBuf::from(".").join(app.draft.get(Setting::ArtifactId))
 }
 
 fn load(

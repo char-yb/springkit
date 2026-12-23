@@ -63,17 +63,60 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
         Constraint::Length(1),
     ])
     .areas(area);
+    let destination = app.destination().display().to_string();
+    let available = area.width.saturating_sub(30) as usize;
+    let label = if destination.width() > available {
+        format!("…{}", tail(&destination, available - 1))
+    } else {
+        destination
+    };
     line(
         frame,
         header,
         0,
         Line::from(vec![
             " SpringKit ".black().bg(GREEN).bold(),
-            format!("  ./{}", app.draft.get(Setting::ArtifactId)).bold(),
+            format!("  {label}").bold(),
             format!("   {} selected", app.draft.selected.len()).fg(GREEN),
         ]),
     );
     let hint = match app.mode {
+        Mode::Folder { .. } => {
+            let block = panel("Parent folder".into(), true);
+            let inner = block.inner(body);
+            frame.render_widget(block, body);
+            let before = tail(&app.input[..app.cursor], inner.width as usize - 2);
+            line(
+                frame,
+                inner,
+                0,
+                if app.input.is_empty() {
+                    "▏Current folder (.)".fg(MUTED)
+                } else {
+                    format!("{before}▏{}", &app.input[app.cursor..]).set_style(focus(true))
+                },
+            );
+            line(frame, inner, 2, "Project destination".fg(GREEN));
+            let preview = std::path::Path::new(if app.input.is_empty() {
+                "."
+            } else {
+                &app.input
+            })
+            .join(app.draft.get(Setting::ArtifactId));
+            let preview = preview.display().to_string();
+            let rows = inner.height - 3;
+            let limit = usize::from(inner.width - 1) * usize::from(rows);
+            let text = if preview.width() > limit {
+                format!("…{}", tail(&preview, limit - 1))
+            } else {
+                preview
+            };
+            frame.render_widget(
+                Paragraph::new(text).wrap(Wrap { trim: false }),
+                Rect::new(inner.x, inner.y + 3, inner.width, rows),
+            );
+            "Tab Browse   Enter Apply   Esc Cancel"
+        }
         Mode::Consent => {
             scroll = review(frame, body, app);
             "Y Save anyway   N/Esc Cancel   ↑↓ More"
@@ -112,9 +155,9 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
         Mode::Review => {
             scroll = review(frame, body, app);
             if app.blocker().is_some() {
-                "↑↓ Scroll   Esc Back"
+                "P Folder   ↑↓ Scroll   Esc Back"
             } else {
-                "Enter Generate   ↑↓ Scroll   Esc Back"
+                "Enter Generate  P Folder  ↑↓ More  Esc"
             }
         }
         Mode::Choose => {
@@ -155,8 +198,8 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
                 Mode::Edit => "←→ Move   Enter Apply   Esc Cancel",
                 Mode::Search => "Enter Show results   Esc Clear",
                 _ if app.dependencies_focused => "Space Pick  / Find  Enter Review  Tab",
-                _ if area.width < 72 => "↑↓ Move  ←→ Set  Enter Edit  Tab Next",
-                _ => "↑↓ Move   ←→ Change   Enter Edit   Tab Dependencies   / Find   Esc Quit",
+                _ if area.width < 72 => "↑↓ Move  Enter Edit  P Folder  Tab Next",
+                _ => "↑↓ Move  ←→ Change  Enter Edit  P Folder  Tab Dependencies  / Find",
             }
         }
     };
@@ -169,7 +212,13 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
             .map(|s| format!("{}: {s}", selected.label))
     }
     .or_else(|| app.blocker());
-    let note = if app.mode == Mode::Consent {
+    let note = if matches!(app.mode, Mode::Folder { .. }) {
+        if let Some(error) = &app.folder_error {
+            error.clone().fg(Color::LightYellow)
+        } else {
+            "Type a path or press Tab to browse. Ctrl+U clears the field.".fg(MUTED)
+        }
+    } else if app.mode == Mode::Consent {
         "Accept the risks and save this project? Default: No".fg(Color::LightYellow)
     } else if matches!(
         app.mode,
@@ -204,9 +253,12 @@ fn message_in(frame: &mut Frame, area: Rect, title: &str, body: &str) {
 }
 
 fn tail(text: &str, max: usize) -> &str {
-    let mut t = text;
-    while t.width() > max {
-        t = &t[t.chars().next().unwrap().len_utf8()..];
+    let mut width = 0;
+    for (i, c) in text.char_indices().rev() {
+        width += unicode_width::UnicodeWidthChar::width(c).unwrap_or(0);
+        if width > max {
+            return &text[i + c.len_utf8()..];
+        }
     }
-    t
+    text
 }

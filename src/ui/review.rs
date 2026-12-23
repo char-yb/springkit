@@ -12,10 +12,7 @@ pub(super) fn review(frame: &mut Frame, area: Rect, app: &App) -> usize {
     );
     let inner = block.inner(area);
     frame.render_widget(block, area);
-    let mut lines = vec![format!(
-        "Destination   ./{}",
-        app.draft.get(Setting::ArtifactId)
-    )];
+    let mut lines = vec![format!("Destination   {}", app.destination().display())];
     for field in &app.draft.fields {
         lines.push(format!(
             "{:12}  {}",

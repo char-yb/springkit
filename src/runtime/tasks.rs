@@ -1,5 +1,5 @@
 //! Workers never publish. Only the active request can hand a staged project to the UI thread.
-use super::{Api, App, destination, project};
+use super::{Api, App, project};
 use crate::domain::Setting;
 use anyhow::{Context, Result, bail};
 use std::{
@@ -73,7 +73,7 @@ impl Tasks {
     pub(super) fn generate(&mut self, app: &App, api: &Api) {
         let api = api.clone();
         let form = app.draft.form();
-        let dest = destination(app);
+        let dest = app.destination();
         self.download = Some(spawn(move || {
             project::check_destination(&dest)?;
             api.generate(&form)
@@ -94,7 +94,7 @@ impl Tasks {
                 Ok(bytes) => bytes,
                 Err(e) => return Some(Err(e)),
             };
-            let dest = destination(app);
+            let dest = app.destination();
             let build = app.draft.get(Setting::Build).to_owned();
             self.extraction = Some(thread::spawn(move || {
                 let file = match build.as_str() {
@@ -132,7 +132,7 @@ impl Tasks {
     }
 
     pub(super) fn publish(&mut self, app: &App) -> Result<PathBuf> {
-        let dest = destination(app);
+        let dest = app.destination();
         project::publish(self.stage.take().context("No staged project")?, &dest)?;
         Ok(dest)
     }

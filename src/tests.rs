@@ -306,3 +306,26 @@ fn single_dependency_uses_singular_count() {
     app.key(Enter);
     assert!(screen_text(&app).contains("(1 result)"));
 }
+
+#[test]
+fn folder_editor_keeps_the_request_local() {
+    let mut app = App::new(sample());
+    app.mode = Mode::Review;
+    let form = app.draft.form();
+    app.key(Char('p'));
+    assert!(screen_text(&app).contains("Parent folder"));
+    app.key(Clear);
+    for c in "내 프로젝트".chars() {
+        app.key(Char(c));
+    }
+    assert_eq!(app.input, "내 프로젝트");
+    assert!(
+        screen_text(&app)
+            .replace(' ', "")
+            .contains("내프로젝트/demo")
+    );
+    app.key(Esc);
+    assert_eq!(app.mode, Mode::Review);
+    assert!(screen_text(&app).contains("./demo"));
+    assert_eq!(app.draft.form(), form);
+}
