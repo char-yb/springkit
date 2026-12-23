@@ -11,6 +11,18 @@ SpringKit creates a Spring Boot project by default in `./<artifactId>` using [Sp
 
 SpringKit supports macOS and Linux. Choose one installation method.
 
+### Homebrew
+
+Register the SpringKit repository as a [custom tap](https://docs.brew.sh/Taps), then install the formula by its full name. Homebrew downloads the pinned source, checks its SHA-256 and builds it with Rust. The first installation may take a few minutes.
+
+```sh
+brew tap char-yb/springkit https://github.com/char-yb/springkit.git
+brew install char-yb/springkit/springkit
+springkit --version
+```
+
+To update, run `brew update` and then `brew upgrade char-yb/springkit/springkit`. To remove it, run `brew uninstall char-yb/springkit/springkit` followed by `brew untap char-yb/springkit`. Your generated projects stay in place.
+
 ### Cargo
 
 With a current stable [Rust toolchain](https://rust-lang.org/tools/install/), install directly from GitHub. Cargo downloads and builds the source for you.
@@ -19,7 +31,7 @@ With a current stable [Rust toolchain](https://rust-lang.org/tools/install/), in
 cargo install --locked --git https://github.com/char-yb/springkit.git springkit
 ```
 
-Rerun the command to update. If you already have a checkout, run `cargo install --locked --path .` there instead. If the shell cannot find SpringKit, add `export PATH="$HOME/.cargo/bin:$PATH"` to your shell profile for the default Cargo installation. To remove it, run `cargo uninstall springkit`.
+If your Git configuration rewrites GitHub URLs to an SSH alias, prefix the install command with `CARGO_NET_GIT_FETCH_WITH_CLI=true`. Rerun the command to update. If you already have a checkout, run `cargo install --locked --path .` there instead. If the shell cannot find SpringKit, add `export PATH="$HOME/.cargo/bin:$PATH"` to your shell profile for the default Cargo installation. To remove it, run `cargo uninstall springkit`.
 
 ## Commands
 
