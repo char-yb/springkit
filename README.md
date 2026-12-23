@@ -21,7 +21,7 @@ Homebrew automatically adds the [SpringKit tap](https://github.com/char-yb/homeb
 
 Run `springkit` to see the command guide or `springkit init` to create your first project.
 
-To update, run `brew update` and then `brew upgrade char-yb/springkit/springkit`. To remove it, run `brew uninstall char-yb/springkit/springkit` followed by `brew untap char-yb/springkit`. Your generated projects stay in place.
+The [Homebrew tap](https://github.com/char-yb/homebrew-springkit/actions/workflows/update-formula.yml) checks for new stable GitHub Releases every 30 minutes. To update your local installation, run `brew update` and then `brew upgrade char-yb/springkit/springkit`. To remove it, run `brew uninstall char-yb/springkit/springkit` followed by `brew untap char-yb/springkit`. Your generated projects stay in place.
 
 ### Cargo
 
@@ -134,6 +134,12 @@ Esc cancels generation before publication. At the top level Esc asks before disc
 SpringKit loads metadata at startup and checks dependencies when a Boot version is selected. Search and navigation work locally. Incompatible selections move to the top with a `[!]` marker. Remove them with Space or choose a compatible Boot version. If loading fails, press R to retry.
 
 Confirmation sends an encoded form to Spring Initializr. A failed generation keeps the draft available for retry or editing. The archive is limited to 32 MiB, 128 MiB expanded and 4,096 entries. SpringKit checks paths, file types and the root build file in a private temporary directory. It publishes the directory without overwriting an existing file, folder or symlink.
+
+## Publishing a release
+
+Set the same version in `Cargo.toml` and `Cargo.lock`, then publish a stable GitHub Release with a matching tag such as `v0.2.0`. A Git tag alone does not trigger a formula update. Drafts and prereleases are ignored.
+
+The [tap workflow](https://github.com/char-yb/homebrew-springkit/actions/workflows/update-formula.yml) maintains the formula in `char-yb/homebrew-springkit`. Use **Run workflow** there for an immediate check. If GitHub disables scheduled runs after 60 days of inactivity in the tap, re-enable the workflow in Actions.
 
 ## Development
 
