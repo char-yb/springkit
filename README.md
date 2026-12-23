@@ -5,34 +5,42 @@
 
 <p align="center">A keyboard-driven terminal UI for Spring Initializr, written in Rust.</p>
 
-SpringKit creates a Spring Boot project in `./<artifactId>` using [Spring Initializr](https://start.spring.io/). It runs without a JVM. You may need a JDK to build the generated project.
+SpringKit creates a Spring Boot project by default in `./<artifactId>` using [Spring Initializr](https://start.spring.io/). It runs without a JVM. You may need a JDK to build the generated project.
 
 ## Install SpringKit
 
-SpringKit targets macOS and Linux. You need an interactive terminal, internet access and a current stable [Rust toolchain](https://rust-lang.org/tools/install/) with Cargo. You only need Rust to build and install SpringKit.
+SpringKit supports macOS and Linux. Choose one installation method.
 
-1. Download or clone this repository and open the folder containing `Cargo.toml` and `Cargo.lock`.
-2. Check that Cargo is available, then [install from the local checkout](https://doc.rust-lang.org/cargo/commands/cargo-install.html).
+### Cargo
 
-   ```sh
-   cargo --version
-   cargo install --locked --path .
-   command -v springkit
-   ```
+With a current stable [Rust toolchain](https://rust-lang.org/tools/install/), install directly from GitHub. Cargo downloads and builds the source for you.
 
-3. Run `springkit`. The current directory is the default parent folder. Press **P** in Project or Review to change it.
+```sh
+cargo install --locked --git https://github.com/char-yb/springkit.git springkit
+```
 
-   ```sh
-   mkdir -p "$HOME/projects"
-   cd "$HOME/projects"
-   springkit
-   ```
+Rerun the command to update. If you already have a checkout, run `cargo install --locked --path .` there instead. If the shell cannot find SpringKit, add `export PATH="$HOME/.cargo/bin:$PATH"` to your shell profile for the default Cargo installation. To remove it, run `cargo uninstall springkit`.
 
-If `command -v springkit` prints nothing, add Cargo's bin directory to your shell's `PATH`. With the default install location, run `export PATH="$HOME/.cargo/bin:$PATH"` and try again. Add that line to your shell profile to keep it across sessions.
+## Commands
 
-To update, rerun the install command from an updated checkout. To remove the binary, run `cargo uninstall springkit`. Your generated projects stay in place.
+Run `springkit` to see the command guide. Help and version information work offline.
+
+| Command | Result |
+| --- | --- |
+| `springkit` or `springkit --help` | List available commands |
+| `springkit init` | Open the interactive project generator |
+| `springkit help init` or `springkit init --help` | Show generator shortcuts |
+| `springkit --version` | Print the installed version |
 
 ## Create your first project
+
+Open an interactive terminal with internet access. The current directory is the default parent folder. Press **P** in Project or Review to change it.
+
+```sh
+mkdir -p "$HOME/projects"
+cd "$HOME/projects"
+springkit init
+```
 
 This walkthrough creates a Kotlin service called `order-api` with Gradle Kotlin DSL, Spring Web and Spring Data JPA. The examples show a 96 × 22 terminal. Available versions, defaults and advisories change over time.
 
