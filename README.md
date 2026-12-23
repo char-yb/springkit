@@ -20,7 +20,7 @@ SpringKit targets macOS and Linux. You need an interactive terminal, internet ac
    command -v springkit
    ```
 
-3. Run `springkit` from the directory where you want to create a project.
+3. Run `springkit`. The current directory is the default parent folder. Press **P** in Project or Review to change it.
 
    ```sh
    mkdir -p "$HOME/projects"
@@ -52,6 +52,22 @@ Use **↑ / ↓** to move between fields. Press **← / →** to cycle through c
 Build and language are independent. For a Java project with Maven, select **Maven** and **Java** instead. Name follows Artifact and Package becomes `dev.example.orderapi`. Edit either to override it. Press **R** on that field to restore automatic updates.
 
 At 88 columns or more, both panes are visible. In a narrower terminal, press **Tab** or **Shift+Tab** to switch panes. The minimum size is 40 × 12.
+
+#### Choose where to save
+
+Press **P** in either pane or in Review. Type an existing parent folder or press **Tab** to open the macOS folder picker or a Linux desktop dialog (Zenity or KDialog). If a dialog is unavailable, enter the path directly. Relative paths start in the directory where you launched SpringKit. You can also use an absolute path or `~/projects`. Enter spaces without shell quotes.
+
+```text
+Parent folder
+~/projects▏
+
+Project destination
+~/projects/order-api
+
+Tab Browse   Enter Apply   Esc Cancel
+```
+
+Choosing a folder fills the input. Check the preview and press **Enter** to apply it or **Esc** to keep the previous location. **Ctrl+U** clears the field to use the current directory. SpringKit appends the Artifact name automatically. The parent path stays local. If the destination already exists, change the parent or Artifact before generating.
 
 ### 2. Select dependencies
 
