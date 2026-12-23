@@ -1,3 +1,4 @@
+mod archive;
 mod http;
 use crate::domain::Draft;
 use crate::domain::Setting;
