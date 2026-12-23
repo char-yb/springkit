@@ -5,6 +5,108 @@
 
 <p align="center">A keyboard-driven terminal UI for Spring Initializr, written in Rust.</p>
 
-SpringKit is in early development. The planned `springkit` command will let you start with [Spring Initializr](https://start.spring.io/) defaults, edit your project and package names, and pick dependencies with the arrow keys and Space. Press Enter to generate a project in your working directory.
+SpringKit creates a Spring Boot project in `./<artifactId>` using [Spring Initializr](https://start.spring.io/). It runs without a JVM. You may need a JDK to build the generated project.
+
+## Install SpringKit
+
+SpringKit targets macOS and Linux. You need an interactive terminal, internet access and a current stable [Rust toolchain](https://rust-lang.org/tools/install/) with Cargo. You only need Rust to build and install SpringKit.
+
+1. Download or clone this repository and open the folder containing `Cargo.toml` and `Cargo.lock`.
+2. Check that Cargo is available, then [install from the local checkout](https://doc.rust-lang.org/cargo/commands/cargo-install.html).
+
+   ```sh
+   cargo --version
+   cargo install --locked --path .
+   command -v springkit
+   ```
+
+3. Run `springkit` from the directory where you want to create a project.
+
+   ```sh
+   mkdir -p "$HOME/projects"
+   cd "$HOME/projects"
+   springkit
+   ```
+
+If `command -v springkit` prints nothing, add Cargo's bin directory to your shell's `PATH`. With the default install location, run `export PATH="$HOME/.cargo/bin:$PATH"` and try again. Add that line to your shell profile to keep it across sessions.
+
+To update, rerun the install command from an updated checkout. To remove the binary, run `cargo uninstall springkit`. Your generated projects stay in place.
+
+## Create your first project
+
+This walkthrough creates a Kotlin service called `order-api` with Gradle Kotlin DSL, Spring Web and Spring Data JPA. The examples show a 96 × 22 terminal. Available versions, defaults and advisories change over time.
+
+### 1. Configure the project
+
+![SpringKit starts with the Build field highlighted in Project and the dependency catalog on the right.](docs/screenshots/project.png)
+
+Use **↑ / ↓** to move between fields. Press **← / →** to cycle through choices or **Enter** to open the list. In a text field, press **Enter**, **Ctrl+U** to clear the old value, then type and press **Enter** again. **Esc** discards an edit.
+
+| Field | Choose or enter |
+| --- | --- |
+| Build | Gradle - Kotlin |
+| Language | Kotlin |
+| Group | `dev.example` |
+| Artifact | `order-api` |
+
+Build and language are independent. For a Java project with Maven, select **Maven** and **Java** instead. Name follows Artifact and Package becomes `dev.example.orderapi`. Edit either to override it. Press **R** on that field to restore automatic updates.
+
+At 88 columns or more, both panes are visible. In a narrower terminal, press **Tab** or **Shift+Tab** to switch panes. The minimum size is 40 × 12.
+
+### 2. Select dependencies
+
+Press **/** and type `spring web`. Press **Enter** to focus the results, then **Space** on Spring Web. Repeat with `spring data jpa`. Search matches names, IDs and categories locally.
+
+![Spring Data JPA is checked. The header shows two selections even though the filter only shows one result.](docs/screenshots/dependencies.png)
+
+The header shows **2 selected** because Spring Web stays selected across searches. Press **Space** again to remove a selection or **Esc** to clear the filter. You can also continue with no dependencies.
+
+### 3. Review the request
+
+Press **Enter** in Dependencies to review every field, both dependency IDs and the destination. Scroll with **↑ / ↓**. Press **Esc** to edit or **Enter** to request the archive and start the checks.
+
+![Review lists the destination ./order-api, Kotlin, Gradle Kotlin DSL and the selected data-jpa and web IDs.](docs/screenshots/review.png)
+
+### 4. Decide whether to save
+
+SpringKit checks the staged project's dependency metadata before creating the destination. An advisory can come from a build plugin. A partial graph means some transitive versions remain unverified.
+
+![Dependency warnings show a Commons Lang advisory, incomplete coverage and the default No decision.](docs/screenshots/consent.png)
+
+**The default is No.** Scroll through the report. If you are unsure, press **N** or **Esc** to discard the staged copy and return to review. Press **Esc** again to change settings. Only **Y** accepts the displayed risks and saves this project. **Enter** never accepts a warning.
+
+On success the terminal returns to your shell and prints the created path.
+
+```text
+Created ./order-api
+```
+
+With the example above, run `cd "$HOME/projects/order-api"` to inspect `build.gradle.kts`, `gradlew` and `src/main/kotlin/dev/example/orderapi/`. SpringKit never runs the wrapper, installs project dependencies or launches the application.
+
+## Release and advisory checks
+
+- Java choices are limited to [Oracle-designated LTS releases](https://www.oracle.com/java/technologies/java-se-support-roadmap.html) offered by Initializr. The current list is 8, 11, 17, 21 and 25. SpringKit keeps an eligible default, otherwise it prefers the highest offered LTS release. An absent default requires an explicit choice. With no recognized Java LTS option, generation is blocked.
+- At startup SpringKit fetches the public [endoflife.date catalog](https://endoflife.date/docs/api/v1/). When it identifies a maintained LTS line among the offered Spring Boot releases, choices are restricted to that line or other eligible LTS lines. A stable release or [extended commercial support](https://spring.io/support-policy/) alone does not establish LTS.
+- Initializr controls library versions through the build and dependency management. SpringKit reads the generated Maven or Gradle declarations and uses the Boot BOM for recognized managed versions. It leaves those constraints intact. The report distinguishes LTS, end of life, no LTS designation and unknown status. When no LTS choice is exposed, you can cancel or accept an exception for this project only.
+- Package coordinates and versions are sent to Maven Central, [deps.dev](https://docs.deps.dev/api/v3/) and [OSV](https://osv.dev/) for version and advisory lookup. These checks do not send project names, descriptions or source files. Results include advisory IDs and CVE aliases when available. Missing versions, service failures and partial coverage require explicit approval.
+- The report covers recognized declarations and candidate transitive versions. It cannot reproduce every Maven or Gradle resolution rule without running the build. SpringKit queries up to 32 root graphs and checks up to 2,000 package versions. For missing graphs it follows explicit compile and runtime dependencies across publishers, including build plugin dependencies. The fallback starts up to 96 POM requests, with six in flight at most, and stops scheduling new batches after 20 seconds. It reports incomplete coverage when graphs are unavailable. Maven inheritance, exclusions, conflict resolution and Gradle variants can change the actual versions. An empty advisory result only covers the versions queried.
+
+Esc cancels generation before publication. At the top level Esc asks before discarding changes. Ctrl+C exits from any screen.
+
+## Network and output
+
+SpringKit loads metadata at startup and checks dependencies when a Boot version is selected. Search and navigation work locally. Incompatible selections move to the top with a `[!]` marker. Remove them with Space or choose a compatible Boot version. If loading fails, press R to retry.
+
+Confirmation sends an encoded form to Spring Initializr. A failed generation keeps the draft available for retry or editing. The archive is limited to 32 MiB, 128 MiB expanded and 4,096 entries. SpringKit checks paths, file types and the root build file in a private temporary directory. It publishes the directory without overwriting an existing file, folder or symlink.
+
+## Development
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+```
+
+Tests use fixtures, loopback HTTP and the system `script` utility for terminal restoration. They require no external service.
 
 [MIT License](LICENSE) · [Spring icon by Devicon](https://github.com/devicons/devicon/tree/v2.16.0/icons/spring)
