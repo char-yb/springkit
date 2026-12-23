@@ -1,0 +1,137 @@
+{
+  "type": {
+    "default": "gradle-project-kotlin",
+    "values": [
+      {
+        "id": "maven-project",
+        "name": "Maven-Project",
+        "tags": {
+          "format": "project"
+        },
+        "action": "/starter.zip"
+      },
+      {
+        "id": "gradle-project-kotlin",
+        "name": "Gradle-Project-Kotlin",
+        "tags": {
+          "format": "project"
+        },
+        "action": "/starter.zip"
+      },
+      {
+        "id": "build",
+        "name": "Build",
+        "action": "/pom.xml",
+        "tags": {
+          "format": "build"
+        }
+      }
+    ]
+  },
+  "language": {
+    "default": "kotlin",
+    "values": [
+      {
+        "id": "java",
+        "name": "Java"
+      },
+      {
+        "id": "kotlin",
+        "name": "Kotlin"
+      }
+    ]
+  },
+  "bootVersion": {
+    "default": "B",
+    "values": [
+      {
+        "id": "A",
+        "name": "A"
+      },
+      {
+        "id": "B",
+        "name": "B"
+      }
+    ]
+  },
+  "javaVersion": {
+    "default": "21",
+    "values": [
+      {
+        "id": "17",
+        "name": "17"
+      },
+      {
+        "id": "21",
+        "name": "21"
+      }
+    ]
+  },
+  "packaging": {
+    "default": "war",
+    "values": [
+      {
+        "id": "jar",
+        "name": "Jar"
+      },
+      {
+        "id": "war",
+        "name": "War"
+      }
+    ]
+  },
+  "configurationFileFormat": {
+    "default": "yaml",
+    "values": [
+      {
+        "id": "properties",
+        "name": "Properties"
+      },
+      {
+        "id": "yaml",
+        "name": "Yaml"
+      }
+    ]
+  },
+  "groupId": {
+    "default": "dev.example"
+  },
+  "artifactId": {
+    "default": "orders"
+  },
+  "version": {
+    "default": "1.0"
+  },
+  "name": {
+    "default": ""
+  },
+  "description": {
+    "default": ""
+  },
+  "packageName": {
+    "default": ""
+  },
+  "dependencies": {
+    "values": [
+      {
+        "name": "Web",
+        "values": [
+          {
+            "id": "web",
+            "name": "Spring Web",
+            "description": "HTTP"
+          }
+        ]
+      },
+      {
+        "name": "SQL",
+        "values": [
+          {
+            "id": "data-jpa",
+            "name": "Spring Data JPA"
+          }
+        ]
+      }
+    ]
+  }
+}
