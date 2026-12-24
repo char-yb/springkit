@@ -2,6 +2,7 @@ mod dependencies;
 mod editor;
 use crate::domain::{Draft, Form, Setting};
 use Key::*;
+pub use editor::edit_text;
 use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,6 +20,13 @@ pub enum Key {
     Home,
     End,
     Clear,
+    Field(usize),
+    Dependency(usize),
+    Choice(usize),
+    Cursor(usize),
+    Service(usize),
+    Port(usize),
+    PaneScroll { dependencies: bool, down: bool },
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -207,7 +215,7 @@ impl App {
             },
             Mode::Discard => match k {
                 Enter => return Effect::Quit,
-                Esc => self.mode = Mode::Browse,
+                Esc | Left => self.mode = Mode::Browse,
                 _ => {}
             },
             Mode::Consent => match k {
@@ -215,7 +223,7 @@ impl App {
                     self.mode = Mode::Generating;
                     return Effect::Publish;
                 }
-                Esc | Char('n' | 'N') => {
+                Esc | Left | Char('n' | 'N') => {
                     self.mode = Mode::Review;
                     self.scroll = 0;
                     self.warnings.clear();
@@ -233,7 +241,7 @@ impl App {
             }
             Mode::Review | Mode::Failed => match k {
                 Char('r' | 'R') if self.fetch_error.is_some() => return self.refresh(),
-                Esc => self.mode = Mode::Browse,
+                Esc | Left => self.mode = Mode::Browse,
                 Enter if self.blocker().is_none() => {
                     self.mode = Mode::Generating;
                     return Effect::Generate;
@@ -242,18 +250,18 @@ impl App {
                 Down => self.scroll += 1,
                 _ => {}
             },
+            Mode::Search if matches!(k, Dependency(_) | Field(_) | Tab | PaneScroll { .. }) => {
+                self.mode = Mode::Browse;
+                return self.browse(k);
+            }
             Mode::Search => {
                 match k {
                     Esc => {
                         self.query.clear();
                         self.mode = Mode::Browse;
                     }
-                    Enter => self.mode = Mode::Browse,
-                    Char(c) => self.query.push(c),
-                    Backspace => {
-                        self.query.pop();
-                    }
-                    _ => {}
+                    Enter | Down => self.mode = Mode::Browse,
+                    _ => edit_text(&mut self.query, &mut self.cursor, k),
                 }
                 self.hit = 0;
             }
@@ -262,6 +270,7 @@ impl App {
                 let opts = &self.draft.fields[self.row].choices;
                 match k {
                     Esc => self.mode = Mode::Browse,
+                    Choice(i) => return self.commit(opts[i].id.clone()),
                     Enter => return self.commit(opts[self.choice].id.clone()),
                     Up | Left => self.choice = (self.choice + opts.len() - 1) % opts.len(),
                     Down | Right => self.choice = (self.choice + 1) % opts.len(),
@@ -283,10 +292,35 @@ impl App {
                 self.mode = Mode::Discard
             }
             Esc => return Effect::Quit,
+            Field(i) => {
+                self.dependencies_focused = false;
+                self.row = i;
+                return self.browse(Enter);
+            }
+            Dependency(i) => {
+                self.dependencies_focused = true;
+                self.hit = i;
+                self.dependency_key(Char(' '));
+            }
+            PaneScroll { dependencies, down } => {
+                self.dependencies_focused = dependencies;
+                if !down && dependencies && self.hit == 0 {
+                    return Effect::None;
+                }
+                return self.browse(if down { Down } else { Up });
+            }
+            Up if self.dependencies_focused && self.hit == 0 => {
+                self.cursor = self.query.len();
+                self.mode = Mode::Search;
+            }
+            Left => self.dependencies_focused = false,
+            Right if self.dependencies_focused => self.dependency_key(Enter),
+            Right => self.dependencies_focused = true,
             Tab => self.dependencies_focused = !self.dependencies_focused,
             Char('/') => {
                 self.dependencies_focused = true;
                 self.mode = Mode::Search;
+                self.cursor = 0;
                 self.query.clear();
                 self.hit = 0;
             }
@@ -297,31 +331,19 @@ impl App {
             Up => self.row = self.row.saturating_sub(1),
             Down => self.row = (self.row + 1).min(self.draft.fields.len() - 1),
             Char('r' | 'R') => self.draft.reset(self.draft.fields[self.row].key),
-            Enter | Left | Right => {
+            Enter => {
                 let field = &self.draft.fields[self.row];
-                let n = field.choices.len();
-                if n == 0 && field.key == Setting::JavaVersion {
-                    return Effect::None;
-                }
-                if n == 0 {
-                    if k == Enter {
-                        self.mode = Mode::Edit;
-                        self.input = field.value.clone();
-                        self.cursor = self.input.len();
-                    }
-                } else {
-                    let index = field.choices.iter().position(|v| v.id == field.value);
-                    if k == Enter {
-                        self.mode = Mode::Choose;
-                        self.choice = index.unwrap_or(0);
-                    } else {
-                        let i = if k == Left {
-                            (index.unwrap_or(0) + n - 1) % n
-                        } else {
-                            (index.unwrap_or(n - 1) + 1) % n
-                        };
-                        return self.commit(field.choices[i].id.clone());
-                    }
+                if !field.choices.is_empty() {
+                    self.mode = Mode::Choose;
+                    self.choice = field
+                        .choices
+                        .iter()
+                        .position(|v| v.id == field.value)
+                        .unwrap_or(0);
+                } else if field.key != Setting::JavaVersion {
+                    self.mode = Mode::Edit;
+                    self.input = field.value.clone();
+                    self.cursor = self.input.len();
                 }
             }
             _ => {}

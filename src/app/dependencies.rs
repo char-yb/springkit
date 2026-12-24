@@ -9,6 +9,9 @@ impl App {
             self.hit = 0;
             if self.draft.selected.iter().any(|id| self.incompatible(id)) {
                 self.query.clear();
+                if self.mode == super::Mode::Search {
+                    self.cursor = 0;
+                }
             }
         }
     }

@@ -152,6 +152,7 @@ pub(super) fn show(mut endpoint: Endpoint, watch: bool) -> Result<()> {
     });
     let mut text = String::from("Connecting…");
     let mut scroll = 0;
+    let mut targets = crate::ui::Targets::default();
     let mut redraw = true;
     loop {
         if let Ok(sample) = rx.try_recv() {
@@ -160,10 +161,20 @@ pub(super) fn show(mut endpoint: Endpoint, watch: bool) -> Result<()> {
         }
         if redraw {
             screen.draw(|f| {
+                targets = crate::ui::Targets::default();
+                targets.wheel(f.area(), Key::Up, Key::Down);
+                let help = " ↑↓ Scroll   q / Esc Quit ";
+                if let Some(bottom) = f.area().rows().next_back() {
+                    targets.labels(
+                        bottom.inner(Margin::new(1, 0)),
+                        help,
+                        &[("↑", Key::Up), ("↓", Key::Down), ("q / Esc Quit", Key::Esc)],
+                    );
+                }
                 let block = Block::bordered()
                     .border_type(BorderType::Rounded)
                     .title(title.as_str().light_green().bold())
-                    .title_bottom(" ↑↓ Scroll   q / Esc Quit ".light_cyan());
+                    .title_bottom(help.light_cyan());
                 let lines: Vec<_> = text
                     .lines()
                     .map(|row| {
@@ -179,25 +190,26 @@ pub(super) fn show(mut endpoint: Endpoint, watch: bool) -> Result<()> {
                         Line::from(vec![name.light_cyan(), "  ".into(), value])
                     })
                     .collect();
-                scroll = scroll.min(lines.len().saturating_sub(1) as u16);
-                f.render_widget(
-                    Paragraph::new(lines)
-                        .block(block)
-                        .scroll((scroll, 0))
-                        .wrap(Wrap { trim: false }),
-                    f.area(),
+                let content = Paragraph::new(lines)
+                    .block(block)
+                    .wrap(Wrap { trim: false });
+                scroll = scroll.min(
+                    content
+                        .line_count(f.area().width)
+                        .saturating_sub(f.area().height as usize) as u16,
                 );
+                f.render_widget(content.scroll((scroll, 0)), f.area());
             })?;
             redraw = false;
         }
-        match input()? {
+        match input(&targets)? {
             Input::Quit | Input::Key(Key::Esc | Key::Char('q' | 'Q')) => return Ok(()),
             Input::Resize => redraw = true,
-            Input::Key(Key::Down) => {
+            Input::Key(Key::Down | Key::Right) => {
                 scroll = scroll.saturating_add(1);
                 redraw = true;
             }
-            Input::Key(Key::Up) => {
+            Input::Key(Key::Up | Key::Left) => {
                 scroll = scroll.saturating_sub(1);
                 redraw = true;
             }

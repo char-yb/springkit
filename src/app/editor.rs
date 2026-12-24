@@ -5,36 +5,39 @@ use super::{App, Effect, Mode};
 impl App {
     pub(super) fn edit(&mut self, k: Key) -> Effect {
         match k {
-            Clear => {
-                self.input.clear();
-                self.cursor = 0;
-            }
             Esc => self.mode = Mode::Browse,
             Enter => return self.commit(self.input.clone()),
-            Home => self.cursor = 0,
-            End => self.cursor = self.input.len(),
-            Left | Backspace if self.cursor > 0 => {
-                self.cursor = self.input[..self.cursor]
-                    .char_indices()
-                    .next_back()
-                    .unwrap()
-                    .0;
-                if k == Backspace {
-                    self.input.remove(self.cursor);
-                }
-            }
-            Right if self.cursor < self.input.len() => {
-                self.cursor += self.input[self.cursor..].chars().next().unwrap().len_utf8()
-            }
-            Delete if self.cursor < self.input.len() => {
-                self.input.remove(self.cursor);
-            }
-            Char(c) => {
-                self.input.insert(self.cursor, c);
-                self.cursor += c.len_utf8();
-            }
-            _ => {}
+            _ => edit_text(&mut self.input, &mut self.cursor, k),
         }
         Effect::None
+    }
+}
+
+pub fn edit_text(input: &mut String, cursor: &mut usize, k: Key) {
+    match k {
+        Cursor(i) => *cursor = i,
+        Clear => {
+            input.clear();
+            *cursor = 0;
+        }
+        Home => *cursor = 0,
+        End => *cursor = input.len(),
+        Left | Backspace if *cursor > 0 => {
+            *cursor = input[..*cursor].char_indices().next_back().unwrap().0;
+            if k == Backspace {
+                input.remove(*cursor);
+            }
+        }
+        Right if *cursor < input.len() => {
+            *cursor += input[*cursor..].chars().next().unwrap().len_utf8()
+        }
+        Delete if *cursor < input.len() => {
+            input.remove(*cursor);
+        }
+        Char(c) => {
+            input.insert(*cursor, c);
+            *cursor += c.len_utf8();
+        }
+        _ => {}
     }
 }

@@ -2,7 +2,10 @@ use crate::app::Key;
 use anyhow::{Result, ensure};
 use crossterm::{
     cursor::{Hide, Show},
-    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
+    event::{
+        self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEventKind, KeyModifiers,
+        MouseButton, MouseEventKind,
+    },
     execute,
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
@@ -23,7 +26,7 @@ impl Session {
         );
         enable_raw_mode()?;
         let guard = Self;
-        execute!(io::stdout(), EnterAlternateScreen, Hide)?;
+        execute!(io::stdout(), EnterAlternateScreen, EnableMouseCapture, Hide)?;
         Ok((guard, Terminal::new(CrosstermBackend::new(io::stdout()))?))
     }
 }
@@ -31,7 +34,12 @@ impl Session {
 impl Drop for Session {
     fn drop(&mut self) {
         let _ = disable_raw_mode();
-        let _ = execute!(io::stdout(), LeaveAlternateScreen, Show);
+        let _ = execute!(
+            io::stdout(),
+            DisableMouseCapture,
+            LeaveAlternateScreen,
+            Show
+        );
     }
 }
 
@@ -42,12 +50,22 @@ pub enum Input {
     Idle,
 }
 
-pub fn input() -> io::Result<Input> {
+pub fn input(targets: &crate::ui::Targets) -> io::Result<Input> {
     if !event::poll(Duration::from_millis(45))? {
         return Ok(Input::Idle);
     }
     Ok(match event::read()? {
         Event::Resize(..) => Input::Resize,
+        Event::Mouse(m) if m.modifiers.is_empty() => {
+            let point = (m.column, m.row).into();
+            match m.kind {
+                MouseEventKind::Down(MouseButton::Left) => targets.click(point),
+                MouseEventKind::ScrollUp => targets.scroll(point, false),
+                MouseEventKind::ScrollDown => targets.scroll(point, true),
+                _ => None,
+            }
+            .map_or(Input::Idle, Input::Key)
+        }
         Event::Key(k) if k.kind == KeyEventKind::Press => match (k.modifiers, k.code) {
             (KeyModifiers::CONTROL, KeyCode::Char('c' | 'C')) => Input::Quit,
             (KeyModifiers::CONTROL, KeyCode::Char('u')) => Input::Key(Key::Clear),
@@ -116,6 +134,8 @@ mod tests {
         let output = String::from_utf8_lossy(&result.stdout);
         assert!(
             output.contains("terminal restored")
+                && output.contains("\x1b[?1006h")
+                && output.contains("\x1b[?1006l")
                 && output.contains("\x1b[?1049l")
                 && output.contains("\x1b[?25h"),
             "{output} {}",

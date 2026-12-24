@@ -1,5 +1,8 @@
 //! Rendering only. All input and I/O stay outside the view.
 mod panes;
+mod targets;
+use crate::app::Key;
+pub use targets::Targets;
 mod review;
 use crate::app::{App, Mode};
 use crate::domain::Setting;
@@ -53,7 +56,13 @@ pub fn message(frame: &mut Frame, title: &str, body: &str) {
 const LEAF: [&str; 4] = ["⠀⣠⣶⣿⣿⣿⠶⠐⣇", "⣼⡿⠛⠉⠉⠀⢀⠔⢹", "⢻⣇⣀⡤⠔⠊⠁⢀⣼", "⠀⠙⠤⣶⣶⣶⠾⠛⠁"];
 const SMALL_LEAF: [&str; 2] = ["⣰⠾⠛⢓⢾", "⠙⢦⣮⡥⠞"];
 
-fn draw_header(frame: &mut Frame, area: Rect, app: &App, logo: &[&'static str]) {
+fn draw_header(
+    frame: &mut Frame,
+    area: Rect,
+    app: &App,
+    logo: &[&'static str],
+    targets: &mut Targets,
+) {
     let offset = if logo.is_empty() {
         line(frame, area, 0, " SpringKit ".black().bg(GREEN).bold());
         12
@@ -84,6 +93,12 @@ fn draw_header(frame: &mut Frame, area: Rect, app: &App, logo: &[&'static str]) 
     } else {
         destination
     };
+    if matches!(app.mode, Mode::Browse | Mode::Review) {
+        targets.add(
+            Rect::new(text.x, text.y + label_row, label.width() as u16, 1),
+            Key::Char('p'),
+        );
+    }
     line(
         frame,
         text,
@@ -92,7 +107,9 @@ fn draw_header(frame: &mut Frame, area: Rect, app: &App, logo: &[&'static str]) 
     );
 }
 
-pub fn draw(frame: &mut Frame, app: &App) -> usize {
+pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
+    *targets = Targets::default();
+    use Key::*;
     let mut scroll = app.scroll;
     let area = frame.area();
     if small(area) {
@@ -111,13 +128,16 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
         Constraint::Length(1),
     ])
     .areas(area);
-    draw_header(frame, header, app, logo);
+    draw_header(frame, header, app, logo, targets);
+    if matches!(app.mode, Mode::Choose | Mode::Review | Mode::Consent) {
+        targets.wheel(body, Up, Down);
+    }
     let hint = match app.mode {
         Mode::Folder { .. } => {
             let block = panel("Parent folder".into(), true);
             let inner = block.inner(body);
             frame.render_widget(block, body);
-            let before = tail(&app.input[..app.cursor], inner.width as usize - 2);
+            let value = targets.editor(inner.rows().next().unwrap(), &app.input, app.cursor);
             line(
                 frame,
                 inner,
@@ -125,7 +145,7 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
                 if app.input.is_empty() {
                     "▏Current folder (.)".fg(MUTED)
                 } else {
-                    format!("{before}▏{}", &app.input[app.cursor..]).set_style(focus(true))
+                    value.set_style(focus(true))
                 },
             );
             line(frame, inner, 2, "Project destination".fg(GREEN));
@@ -151,7 +171,7 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
         }
         Mode::Consent => {
             scroll = review(frame, body, app);
-            "Y Save anyway   N/Esc Cancel   ↑↓ More"
+            "↑↓ More   N/Esc Cancel   Y Save anyway"
         }
         Mode::Checking => {
             message_in(
@@ -181,8 +201,17 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
             "Enter Discard   Esc Keep editing"
         }
         Mode::Failed => {
-            message_in(frame, body, "Generation failed", &app.failure);
-            "Enter Retry   Esc Back"
+            targets.wheel(body, Up, Down);
+            let content = Paragraph::new(app.failure.as_str())
+                .block(panel("Generation failed".into(), true))
+                .wrap(Wrap { trim: true });
+            scroll = scroll.min(
+                content
+                    .line_count(body.width)
+                    .saturating_sub(body.height as usize),
+            );
+            frame.render_widget(content.scroll((scroll as u16, 0)), body);
+            "Enter Retry   Esc Back   ↑↓ Scroll"
         }
         Mode::Review => {
             scroll = review(frame, body, app);
@@ -198,7 +227,17 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
             let inner = block.inner(body);
             frame.render_widget(block, body);
             let start = app.choice.saturating_sub(inner.height as usize - 1);
-            for (i, v) in field.choices.iter().enumerate().skip(start) {
+            for (i, v) in field
+                .choices
+                .iter()
+                .enumerate()
+                .skip(start)
+                .take(inner.height as usize)
+            {
+                targets.add(
+                    Rect::new(inner.x, inner.y + (i - start) as u16, inner.width, 1),
+                    Choice(i),
+                );
                 line(
                     frame,
                     inner,
@@ -219,19 +258,22 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
                 let [left, right] =
                     Layout::horizontal([Constraint::Percentage(46), Constraint::Percentage(54)])
                         .areas(body);
-                project(frame, left, app);
-                dependencies(frame, right, app);
+                project(frame, left, app, targets);
+                dependencies(frame, right, app, targets);
             } else if app.dependencies_focused {
-                dependencies(frame, body, app);
+                dependencies(frame, body, app, targets);
             } else {
-                project(frame, body, app);
+                project(frame, body, app, targets);
             }
             match app.mode {
                 Mode::Edit => "←→ Move   Enter Apply   Esc Cancel",
                 Mode::Search => "Enter Show results   Esc Clear",
-                _ if app.dependencies_focused => "Space Pick  / Find  Enter Review  Tab",
-                _ if area.width < 72 => "↑↓ Move  Enter Edit  P Folder  Tab Next",
-                _ => "↑↓ Move  ←→ Change  Enter Edit  P Folder  Tab Dependencies  / Find",
+                _ if app.dependencies_focused && area.width >= 72 => {
+                    "Space Pick  / Find  Enter Review  ← Project  Esc Clear / Exit"
+                }
+                _ if app.dependencies_focused => "Space Pick  / Find  Enter Review  ← Back",
+                _ if area.width < 72 => "Enter Edit  P Folder  → Next  Esc Quit",
+                _ => "↑↓ Move  Enter Edit  P Folder  → Dependencies  / Find  Esc Quit",
             }
         }
     };
@@ -254,22 +296,60 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
         "Accept the risks and save this project? Default: No".fg(Color::LightYellow)
     } else if matches!(
         app.mode,
-        Mode::Checking | Mode::Generating | Mode::Failed | Mode::Discard
+        Mode::Checking | Mode::Generating | Mode::Failed | Mode::Discard | Mode::Choose
     ) {
         Span::default()
-    } else if let Some(e) = error {
-        e.fg(Color::LightYellow)
+    } else if let Some(ref e) = error {
+        e.as_str().fg(Color::LightYellow)
     } else if app.mode == Mode::Edit {
         "Ctrl+U Clear   Home / End Jump".into()
     } else if app.mode == Mode::Review {
         "Check packages via Maven Central, deps.dev and OSV before saving.".fg(GREEN)
+    } else if app.mode == Mode::Search {
+        "←→ Move   ↓ Results   Ctrl+U Clear".fg(MUTED)
     } else if app.dependencies_focused {
-        "↑↓ Move   Tab Project   Esc Clear / Exit".fg(MUTED)
+        "↑↓ Move   Tab Project   → Review".fg(MUTED)
     } else if matches!(selected.key, Setting::Name | Setting::PackageName) {
         "R Reset to automatic value".fg(MUTED)
     } else {
         "Tab Dependencies   / Search   Esc Quit".fg(MUTED)
     };
+    if app.mode == Mode::Search && error.is_none() {
+        targets.labels(
+            status,
+            &note.content,
+            &[
+                ("←", Left),
+                ("→", Right),
+                ("↓ Results", Down),
+                ("Ctrl+U Clear", Clear),
+            ],
+        );
+    }
+    if app.mode == Mode::Edit && error.is_none() {
+        targets.labels(
+            status,
+            &note.content,
+            &[("Ctrl+U Clear", Clear), ("Home", Home), ("End", End)],
+        );
+    }
+    if matches!(app.mode, Mode::Browse) && error.is_none() {
+        targets.labels(
+            status,
+            &note.content,
+            &[
+                ("↑", Up),
+                ("↓", Down),
+                ("Tab Project", Tab),
+                ("Tab Dependencies", Tab),
+                ("/ Search", Char('/')),
+                ("Esc Quit", Esc),
+                ("→ Review", Right),
+                ("R Reset", Char('r')),
+            ],
+        );
+    }
+    targets.shortcuts(help, hint);
     frame.render_widget(Paragraph::new(note).wrap(Wrap { trim: true }), status);
     line(frame, help, 0, hint.bold().fg(ACCENT));
     scroll

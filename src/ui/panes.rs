@@ -1,11 +1,28 @@
 use super::*;
 
-pub(super) fn project(frame: &mut Frame, area: Rect, app: &App) {
+pub(super) fn project(frame: &mut Frame, area: Rect, app: &App, targets: &mut Targets) {
     let block = panel("1  Project".into(), !app.dependencies_focused);
     let inner = block.inner(area);
     frame.render_widget(block, area);
+    if app.mode != Mode::Edit {
+        targets.pane(area, false);
+        if app.dependencies_focused {
+            targets.add(area.rows().next().unwrap(), Key::Tab);
+        }
+    }
     let start = app.row.saturating_sub(inner.height as usize - 1);
-    for (i, field) in app.draft.fields.iter().enumerate().skip(start) {
+    for (i, field) in app
+        .draft
+        .fields
+        .iter()
+        .enumerate()
+        .skip(start)
+        .take(inner.height as usize)
+    {
+        let row = Rect::new(inner.x, inner.y + (i - start) as u16, inner.width, 1);
+        if app.mode != Mode::Edit {
+            targets.add(row, Key::Field(i));
+        }
         let active = i == app.row && !app.dependencies_focused;
         let marker = if app.draft.error(field).is_some() {
             "!"
@@ -15,8 +32,11 @@ pub(super) fn project(frame: &mut Frame, area: Rect, app: &App) {
             " "
         };
         let value = if active && app.mode == Mode::Edit {
-            let before = tail(&app.input[..app.cursor], inner.width as usize - 16);
-            format!("{before}▏{}", &app.input[app.cursor..])
+            targets.editor(
+                Rect::new(row.x + 14, row.y, row.width - 14, 1),
+                &app.input,
+                app.cursor,
+            )
         } else if field.key == Setting::JavaVersion && !field.value.is_empty() {
             format!("‹ {} LTS ›", field.value)
         } else if field.choices.is_empty() {
@@ -40,7 +60,7 @@ pub(super) fn project(frame: &mut Frame, area: Rect, app: &App) {
     }
 }
 
-pub(super) fn dependencies(frame: &mut Frame, area: Rect, app: &App) {
+pub(super) fn dependencies(frame: &mut Frame, area: Rect, app: &App, targets: &mut Targets) {
     let rows = app.results();
     let block = panel(
         format!("2  Dependencies · {}", app.draft.selected.len()),
@@ -54,8 +74,24 @@ pub(super) fn dependencies(frame: &mut Frame, area: Rect, app: &App) {
         Constraint::Length(3),
     ])
     .areas(inner);
+    if app.mode != Mode::Edit {
+        targets.pane(area, true);
+        if !app.dependencies_focused {
+            targets.add(area.rows().next().unwrap(), Key::Tab);
+        }
+        if app.mode == Mode::Browse {
+            targets.add(filter, Key::Char('/'));
+        }
+    }
     let search = if app.mode == Mode::Search {
-        format!(" / {}▏", tail(&app.query, filter.width as usize - 5))
+        format!(
+            " / {}",
+            targets.editor(
+                Rect::new(filter.x + 3, filter.y, filter.width - 3, 1),
+                &app.query,
+                app.cursor
+            )
+        )
     } else if app.query.is_empty() {
         " / Search by name, ID or category".into()
     } else {
@@ -69,6 +105,14 @@ pub(super) fn dependencies(frame: &mut Frame, area: Rect, app: &App) {
         search.set_style(focus(app.mode == Mode::Search)),
     );
     if rows.is_empty() {
+        if app.mode == Mode::Browse {
+            let first = list.rows().next().unwrap();
+            if app.fetch_error.is_some() {
+                targets.add(first, Key::Char('r'));
+            } else if app.allowed.is_some() {
+                targets.add(first, Key::Char('/'));
+            }
+        }
         line(
             frame,
             list,
@@ -85,6 +129,12 @@ pub(super) fn dependencies(frame: &mut Frame, area: Rect, app: &App) {
     }
     let start = app.hit.saturating_sub(list.height as usize - 1);
     for (i, &index) in rows.iter().enumerate().skip(start).take(list.height.into()) {
+        if app.mode != Mode::Edit {
+            targets.add(
+                Rect::new(list.x, list.y + (i - start) as u16, list.width, 1),
+                Key::Dependency(i),
+            );
+        }
         let item = &app.draft.catalog[index].1;
         let checked = app.draft.selected.contains(&item.id);
         let mark = if app.incompatible(&item.id) {

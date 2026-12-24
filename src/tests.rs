@@ -126,11 +126,15 @@ fn stale_compatibility_cannot_unblock() {
     let mut a = App::new(sample());
     a.draft.selected.insert("web".into());
     a.row = 2;
-    assert_eq!(a.key(Right), Effect::Fetch);
+    a.key(Enter);
+    a.key(Right);
+    assert_eq!(a.key(Enter), Effect::Fetch);
     assert!(a.blocker().is_some());
     a.compatible(2, Default::default());
     assert!(a.blocker().unwrap().contains("web"));
+    a.key(Enter);
     a.key(Right);
+    a.key(Enter);
     a.compatible(1, ["web".into()].into());
     assert!(a.blocker().is_some());
     a.compatible(3, ["web".into()].into());
@@ -148,7 +152,7 @@ fn header_keeps_destination_and_count_when_resized() {
             ratatui::Terminal::new(ratatui::backend::TestBackend::new(w, h)).unwrap();
         terminal
             .draw(|frame| {
-                crate::ui::draw(frame, &app);
+                crate::ui::draw(frame, &app, &mut Default::default());
             })
             .unwrap();
         let text: String = terminal
@@ -176,7 +180,7 @@ fn layout_keeps_focus_on_resize() {
     ] {
         let mut t = Terminal::new(TestBackend::new(w, h)).unwrap();
         t.draw(|f| {
-            crate::ui::draw(f, &a);
+            crate::ui::draw(f, &a, &mut Default::default());
         })
         .unwrap();
         let text: String = t
@@ -196,7 +200,9 @@ fn incompatible_selection_is_easy_to_remove_after_a_filtered_search() {
     app.draft.selected.insert("web".into());
     app.query = "jpa".into();
     app.row = 2;
+    app.key(Enter);
     app.key(Right);
+    app.key(Enter);
     app.compatible(2, ["data-jpa".into()].into());
     app.key(Tab);
     assert_eq!(app.results()[app.hit], 0);
@@ -277,7 +283,7 @@ fn only_offered_lts_java_versions_are_selectable() {
 fn screen_text(app: &App) -> String {
     let mut t = ratatui::Terminal::new(ratatui::backend::TestBackend::new(80, 18)).unwrap();
     t.draw(|frame| {
-        crate::ui::draw(frame, app);
+        crate::ui::draw(frame, app, &mut Default::default());
     })
     .unwrap();
     t.backend()
@@ -368,4 +374,83 @@ fn folder_editor_keeps_the_request_local() {
     assert_eq!(app.mode, Mode::Review);
     assert!(screen_text(&app).contains("./demo"));
     assert_eq!(app.draft.form(), form);
+}
+
+#[test]
+fn arrows_navigate_without_changing_settings_or_accepting_warnings() {
+    let mut app = App::new(sample());
+    app.compatible(1, ["web".into(), "data-jpa".into()].into());
+    let initial = app.draft.form();
+    for k in [Right, Up, Char('w'), Char('b'), Left, Char('e'), Down] {
+        assert_eq!(app.key(k), Effect::None);
+    }
+    assert_eq!(app.query, "web");
+    assert!(app.dependencies_focused);
+    assert_eq!(app.mode, Mode::Browse);
+    app.key(Left);
+    assert!(!app.dependencies_focused);
+    app.key(Right);
+    app.key(Right);
+    assert_eq!(app.mode, Mode::Review);
+    assert_eq!(app.draft.form(), initial);
+    app.finish_check(vec!["warning".into()]);
+    for k in [Down, Up, Right, Enter] {
+        assert_eq!(app.key(k), Effect::None);
+    }
+    assert_eq!(app.key(Left), Effect::Cancel);
+}
+
+fn targets(app: &App, width: u16, height: u16) -> crate::ui::Targets {
+    let mut targets = crate::ui::Targets::default();
+    let mut t = ratatui::Terminal::new(ratatui::backend::TestBackend::new(width, height)).unwrap();
+    t.draw(|f| {
+        crate::ui::draw(f, app, &mut targets);
+    })
+    .unwrap();
+    targets
+}
+
+#[test]
+fn click_visible_rows_after_scroll_and_resize() {
+    let mut app = App::new(sample());
+    app.compatible(1, ["web".into(), "data-jpa".into()].into());
+    let wide = targets(&app, 96, 26);
+    let wheel = wide.scroll((52, 6).into(), true).unwrap();
+    app.key(wheel);
+    assert_eq!(app.hit, 1);
+    app.key(wide.click((50, 6).into()).unwrap());
+    assert!(app.draft.selected.contains("web"));
+    app.key(wide.click((4, 5).into()).unwrap());
+    assert_eq!(app.mode, Mode::Choose);
+    let choices = targets(&app, 40, 12);
+    let id = app.draft.fields[0].choices[1].id.clone();
+    app.key(choices.click((4, 3).into()).unwrap());
+    assert_eq!(app.draft.fields[0].value, id);
+    app.row = 11;
+    app.key(targets(&app, 40, 12).click((5, 7).into()).unwrap());
+    assert_eq!(app.row, 11);
+    assert_eq!(app.mode, Mode::Edit);
+    assert_eq!(targets(&app, 39, 12).click((5, 7).into()), None);
+}
+
+#[test]
+fn click_cursor_respects_wide_characters_and_warning_requires_its_own_click() {
+    let mut app = App::new(sample());
+    app.compatible(1, Default::default());
+    app.key(Char('p'));
+    app.set_folder_input("a한b".into());
+    app.key(targets(&app, 96, 26).click((3, 5).into()).unwrap());
+    app.key(Char('X'));
+    assert_eq!(app.input, "aX한b");
+    app.mode = Mode::Review;
+    let generate = (5, 25).into();
+    assert_eq!(targets(&app, 96, 26).click(generate), Some(Enter));
+    app.finish_check(vec!["warning".into()]);
+    let warning = targets(&app, 96, 26);
+    assert_eq!(warning.click(generate), None);
+    assert_eq!(warning.click((4, 5).into()), None);
+    assert_eq!(
+        app.key(warning.click((29, 25).into()).unwrap()),
+        Effect::Publish
+    );
 }

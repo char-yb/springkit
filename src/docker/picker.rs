@@ -16,10 +16,12 @@ pub(super) fn run(existing: Option<&str>) -> Result<bool> {
     let mut ports = SERVICES.map(|service| service.port);
     let mut row = 0;
     let mut editing: Option<String> = None;
+    let mut cursor = 0;
     let mut preview = String::new();
     let mut error = String::new();
     let mut scroll = 0;
     loop {
+        let mut targets = ui::Targets::default();
         let mut max_scroll = 0;
         screen.draw(|frame| {
             if ui::small(frame.area()) {
@@ -46,19 +48,32 @@ pub(super) fn run(existing: Option<&str>) -> Result<bool> {
             let inner = block.inner(body);
             frame.render_widget(block, body);
             let hints = if !preview.is_empty() {
-                max_scroll = preview.lines().count().saturating_sub(1);
+                let content = Paragraph::new(preview.as_str()).wrap(Wrap { trim: false });
+                max_scroll = content
+                    .line_count(inner.width)
+                    .saturating_sub(inner.height as usize);
                 scroll = scroll.min(max_scroll);
-                let lines: Vec<_> = preview.lines().skip(scroll).map(Line::from).collect();
-                frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: false }), inner);
+                targets.wheel(body, Key::Up, Key::Down);
+                frame.render_widget(content.scroll((scroll as u16, 0)), inner);
                 ["↑↓ Scroll   Y Save   Esc Back", ""]
             } else {
+                if editing.is_none() {
+                    targets.wheel(body, Key::Up, Key::Down);
+                }
                 let mut lines = vec!["     Service          Host port".gray().into()];
                 for (i, service) in SERVICES.iter().enumerate() {
+                    let y = inner.y + 1 + i as u16;
+                    let column = 22;
+                    let port_area = Rect::new(inner.x + column, y, 6, 1);
+                    if editing.is_none() {
+                        targets.add(Rect::new(inner.x, y, column, 1), Key::Service(i));
+                        targets.add(port_area, Key::Port(i));
+                    }
                     let mark = if selected[i].is_some() { "v" } else { " " };
                     let port = if i == row
                         && let Some(value) = &editing
                     {
-                        format!("{value}▏")
+                        targets.editor(port_area, value, cursor)
                     } else {
                         ports[i].to_string()
                     };
@@ -88,6 +103,9 @@ pub(super) fn run(existing: Option<&str>) -> Result<bool> {
                     ]
                 }
             };
+            for (area, line) in footer.rows().zip(hints) {
+                targets.shortcuts(area, line);
+            }
             frame.render_widget(
                 Paragraph::new(vec![
                     Line::from(hints[0]).light_cyan(),
@@ -98,7 +116,7 @@ pub(super) fn run(existing: Option<&str>) -> Result<bool> {
             );
         })?;
         let key = loop {
-            match input()? {
+            match input(&targets)? {
                 Input::Quit => return Ok(false),
                 Input::Idle => continue,
                 Input::Resize => break None,
@@ -116,7 +134,7 @@ pub(super) fn run(existing: Option<&str>) -> Result<bool> {
         error.clear();
         if !preview.is_empty() {
             match key {
-                Key::Esc => preview.clear(),
+                Key::Esc | Key::Left => preview.clear(),
                 Key::Up => scroll = scroll.saturating_sub(1),
                 Key::Down => scroll = (scroll + 1).min(max_scroll),
                 Key::Char('y' | 'Y') => match save(&selected, &preview) {
@@ -130,11 +148,7 @@ pub(super) fn run(existing: Option<&str>) -> Result<bool> {
             }
         } else if let Some(value) = &mut editing {
             match key {
-                Key::Char(c) if c.is_ascii_digit() && value.len() < 5 => value.push(c),
-                Key::Backspace => {
-                    value.pop();
-                }
-                Key::Clear => value.clear(),
+                Key::Char(c) if !c.is_ascii_digit() || value.len() >= 5 => (),
                 Key::Esc => editing = None,
                 Key::Enter => match parse_port(value) {
                     Ok(port) => {
@@ -144,15 +158,29 @@ pub(super) fn run(existing: Option<&str>) -> Result<bool> {
                     }
                     Err(e) => error = e.to_string(),
                 },
-                _ => (),
+                _ => crate::app::edit_text(value, &mut cursor, key),
             }
         } else {
+            let key = match key {
+                Key::Service(i) => {
+                    row = i;
+                    Key::Char(' ')
+                }
+                Key::Port(i) => {
+                    row = i;
+                    Key::Char('p')
+                }
+                other => other,
+            };
             match key {
                 Key::Esc => return Ok(false),
                 Key::Up => row = row.saturating_sub(1),
                 Key::Down => row = (row + 1).min(SERVICES.len() - 1),
                 Key::Char(' ') => selected[row] = selected[row].is_none().then_some(ports[row]),
-                Key::Char('p' | 'P') => editing = Some(String::new()),
+                Key::Char('p' | 'P') | Key::Right => {
+                    cursor = 0;
+                    editing = Some(String::new());
+                }
                 Key::Enter => match compose(&selected) {
                     Ok(yaml) => {
                         preview = yaml;

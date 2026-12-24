@@ -95,6 +95,10 @@ Usage: springkit init
 Create a Spring Boot project using Spring Initializr.
 Requires an interactive terminal and internet access.
 
+  ↑ ↓     Move through rows or scroll
+  ← →     Move between panes, navigate choices or move the text cursor
+  Click   Open fields, toggle dependencies or use footer actions
+  Wheel   Move through the pane under the pointer
   P       Choose the parent folder (default: current directory)
   Tab     Switch panes or browse folders in the folder editor
   /       Search dependencies

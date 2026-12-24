@@ -23,13 +23,14 @@ pub fn run() -> Result<Option<PathBuf>> {
     let mut app = App::new(draft);
     let mut tasks = Tasks::new(catalog);
     tasks.fetch(&app, &api);
+    let mut targets = ui::Targets::default();
     let mut redraw = true;
     loop {
         if redraw {
-            screen.draw(|frame| app.scroll = ui::draw(frame, &app))?;
+            screen.draw(|frame| app.scroll = ui::draw(frame, &app, &mut targets))?;
             redraw = false;
         }
-        match input()? {
+        match input(&targets)? {
             Input::Quit => return Ok(None),
             Input::Resize => redraw = true,
             Input::Key(code)
@@ -57,6 +58,7 @@ pub fn run() -> Result<Option<PathBuf>> {
                     Effect::Publish => match tasks.publish(&app) {
                         Ok(dest) => return Ok(Some(dest)),
                         Err(e) => {
+                            app.scroll = 0;
                             app.failure = format!("{e:#}");
                             app.mode = Mode::Failed;
                         }
@@ -75,6 +77,7 @@ pub fn run() -> Result<Option<PathBuf>> {
             match result {
                 Ok(()) => redraw = true,
                 Err(e) => {
+                    app.scroll = 0;
                     app.failure = format!("{e:#}");
                     app.mode = Mode::Failed;
                     redraw = true;
@@ -87,8 +90,19 @@ pub fn run() -> Result<Option<PathBuf>> {
 fn load(
     screen: &mut crate::terminal::Screen,
 ) -> Result<Option<(Api, crate::domain::Draft, Catalog)>> {
+    let mut targets = ui::Targets::default();
     'retry: loop {
-        screen.draw(|f| ui::message(f, "SpringKit", "Loading Spring Initializr...   Esc Quit"))?;
+        let loading = |f: &mut ratatui::Frame, targets: &mut ui::Targets| {
+            *targets = ui::Targets::default();
+            let title = "SpringKit   Esc Quit";
+            targets.labels(
+                f.area().inner(ratatui::layout::Margin::new(2, 0)),
+                title,
+                &[("Esc Quit", Esc)],
+            );
+            ui::message(f, title, "Loading Spring Initializr...");
+        };
+        screen.draw(|f| loading(f, &mut targets))?;
         let metadata = spawn(|| {
             let api = Api::new("https://start.spring.io".into(), Duration::from_secs(30))?;
             let lifecycle = std::thread::spawn(Catalog::load);
@@ -107,9 +121,16 @@ fn load(
                     Ok(pair) => return Ok(Some(pair)),
                     Err(e) => loop {
                         screen.draw(|f| {
-                            ui::message(f, "SpringKit · R Retry   Esc Quit", &format!("{e:#}"))
+                            targets = ui::Targets::default();
+                            let title = "SpringKit · R Retry   Esc Quit";
+                            targets.labels(
+                                f.area().inner(ratatui::layout::Margin::new(2, 0)),
+                                title,
+                                &[("R Retry", Char('r')), ("Esc Quit", Esc)],
+                            );
+                            ui::message(f, title, &format!("{e:#}"))
                         })?;
-                        match input()? {
+                        match input(&targets)? {
                             Input::Quit | Input::Key(Esc | Char('q')) => return Ok(None),
                             Input::Key(Char('r' | 'R') | Enter) => continue 'retry,
                             _ => {}
@@ -117,8 +138,12 @@ fn load(
                     },
                 }
             }
-            if matches!(input()?, Input::Quit | Input::Key(Esc)) {
-                return Ok(None);
+            match input(&targets)? {
+                Input::Quit | Input::Key(Esc) => return Ok(None),
+                Input::Resize => {
+                    screen.draw(|f| loading(f, &mut targets))?;
+                }
+                _ => {}
             }
         }
     }
