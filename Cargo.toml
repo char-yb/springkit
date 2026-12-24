@@ -4,6 +4,12 @@ version = "0.1.4"
 edition = "2024"
 license = "MIT"
 description = "Keyboard-driven terminal project generator for Spring Initializr"
+repository = "https://github.com/char-yb/springkit"
+readme = "README.md"
+keywords = ["spring", "spring-boot", "initializr", "cli", "tui"]
+categories = ["command-line-utilities", "development-tools"]
+include = ["/src/**", "/tests/**", "/Cargo.lock", "/README.md", "/LICENSE"]
+publish = ["crates-io"]
 
 [dependencies]
 anyhow = "1"
