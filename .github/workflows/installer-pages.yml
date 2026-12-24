@@ -1,11 +1,14 @@
 name: Publish installer to GitHub Pages
 
 on:
+  workflow_run:
+    workflows: ["Release native binaries"]
+    types: [completed]
   push:
     branches: [main]
     paths:
-      - .github/release/pages/**
-      - .github/release/test-pages.sh
+      - .github/release/stage_pages.py
+      - .github/release/test_pages.py
       - .github/workflows/installer-pages.yml
 
 permissions:
@@ -17,16 +20,37 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.repository == 'char-yb/springkit' && github.event.repository.private == false
+    if: >-
+      github.repository == 'char-yb/springkit' && github.event.repository.private == false &&
+      (github.event_name == 'push' || github.event.workflow_run.conclusion == 'success')
+    outputs:
+      tag: ${{ steps.stage.outputs.tag }}
+      digest: ${{ steps.stage.outputs.digest }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sh .github/release/test-pages.sh
+      - run: python3 -B -m unittest discover -s .github/release
+      - name: Check the latest stable release before switching Pages
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir assets
+          for file in install.sh SHA256SUMS springkit-{macos,linux}-{arm64,x86_64}; do
+            curl --proto '=https' --retry 3 --retry-all-errors -fsSL -o "assets/$file" \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$file"
+          done
+          python3 .github/release/stage_pages.py "$tag" assets site
+          sh -n site/index.html
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum site/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: .github/release/pages
+          path: site
 
   deploy:
     needs: prepare
@@ -42,16 +66,25 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   verify:
-    needs: deploy
+    needs: [prepare, deploy]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Install the latest release through the public URL
+      - name: Verify the pinned installer after Pages cache propagation
         env:
-          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          DIGEST: ${{ needs.prepare.outputs.digest }}
         run: |
-          tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-          unset GH_TOKEN
           export HOME="$(mktemp -d)" PATH=/usr/bin:/bin SHELL=/bin/bash
-          curl --retry 5 --retry-all-errors -fsSL https://char-yb.github.io/springkit | sh
-          test "$("$HOME/.local/bin/springkit" --version)" = "springkit ${tag#v}"
-          "$HOME/.local/bin/springkit" init --help
+          for attempt in {1..45}; do
+            if curl -fsSL https://char-yb.github.io/springkit -o "$HOME/install.sh" &&
+               echo "$DIGEST  $HOME/install.sh" | sha256sum --check --status; then
+              sh "$HOME/install.sh"
+              test "$("$HOME/.local/bin/springkit" --version)" = "springkit ${TAG#v}"
+              "$HOME/.local/bin/springkit" init --help
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Pages did not serve $TAG in time"
+          exit 1
