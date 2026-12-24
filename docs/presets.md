@@ -2,7 +2,7 @@
 
 # Reuse project settings
 
-The v0.4.0 preview requires a [source build](existing-projects.md#optional-source-build). A preset is a local JSON file. SpringKit only loads one when you name it.
+[Install SpringKit](installation.md) v0.4.0 or later. A preset is a local JSON file. SpringKit only loads one when you name it.
 
 ## Save from Review
 

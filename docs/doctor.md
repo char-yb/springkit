@@ -2,7 +2,7 @@
 
 # Check a local development environment
 
-The v0.4.0 preview requires a [source build](existing-projects.md#optional-source-build). Run Doctor from any directory. It prints one report and exits.
+[Install SpringKit](installation.md) v0.4.0 or later. Run Doctor from any directory. It prints one report and exits.
 
 ```sh
 springkit doctor

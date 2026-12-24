@@ -65,7 +65,7 @@ Press **Enter** in Dependencies to review every field, both dependency IDs and t
 
 ![Review lists the destination ./order-api, Kotlin, Gradle Kotlin DSL and the selected data-jpa and web IDs.](screenshots/review.png)
 
-In the v0.4.0 preview, press **S** or click **S Preset** to [save reusable settings](presets.md) and return to Review. This does not generate a project.
+In v0.4.0 and later, press **S** or click **S Preset** to [save reusable settings](presets.md) and return to Review. This does not generate a project.
 
 ### 4. Decide whether to save
 
