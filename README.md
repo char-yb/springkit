@@ -11,6 +11,26 @@ SpringKit creates a Spring Boot project by default in `./<artifactId>` using [Sp
 
 SpringKit supports macOS and Linux. Choose one installation method.
 
+### Cargo
+
+With a current stable [Rust toolchain](https://rust-lang.org/tools/install/), install or update [SpringKit from crates.io](https://crates.io/crates/springkit) without cloning the repository.
+
+```sh
+cargo install springkit
+```
+
+Check the installation with `springkit --version`. Run `springkit` for help or `springkit init` to create a project.
+
+#### Install from source
+
+To build the latest commit from GitHub, run the following command.
+
+```sh
+cargo install --locked --git https://github.com/char-yb/springkit.git springkit
+```
+
+If your Git configuration rewrites GitHub URLs to an SSH alias, prefix the install command with `CARGO_NET_GIT_FETCH_WITH_CLI=true`. Rerun the command to update. If you already have a checkout, run `cargo install --locked --path .` there instead. If the shell cannot find SpringKit, add `export PATH="$HOME/.cargo/bin:$PATH"` to your shell profile for the default Cargo installation. To remove it, run `cargo uninstall springkit`.
+
 ### Homebrew
 
 SpringKit ships its [Homebrew formula](Formula/springkit.rb) in this repository. **Already installed with Homebrew?** [Check your tap before upgrading](#migrate-an-existing-homebrew-installation).
@@ -69,16 +89,6 @@ springkit init --help
 For subsequent upgrades, run `brew update && brew upgrade char-yb/springkit/springkit`.
 
 To remove SpringKit, run `brew uninstall char-yb/springkit/springkit` followed by `brew untap char-yb/springkit`.
-
-### Cargo
-
-With a current stable [Rust toolchain](https://rust-lang.org/tools/install/), install directly from GitHub. Cargo downloads and builds the source for you.
-
-```sh
-cargo install --locked --git https://github.com/char-yb/springkit.git springkit
-```
-
-If your Git configuration rewrites GitHub URLs to an SSH alias, prefix the install command with `CARGO_NET_GIT_FETCH_WITH_CLI=true`. Rerun the command to update. If you already have a checkout, run `cargo install --locked --path .` there instead. If the shell cannot find SpringKit, add `export PATH="$HOME/.cargo/bin:$PATH"` to your shell profile for the default Cargo installation. To remove it, run `cargo uninstall springkit`.
 
 ## Commands
 
@@ -197,5 +207,11 @@ cargo test
 ```
 
 Tests use fixtures, loopback HTTP and the system `script` utility for terminal restoration. They require no external service.
+
+## Publishing releases
+
+After the first manual publication, configure [Trusted Publishing](https://crates.io/docs/trusted-publishing/) in the crate settings once. Select GitHub, set the owner to `char-yb`, the repository to `springkit` and the workflow filename to `publish-crates.yml`. Leave the environment blank.
+
+Update the version in `Cargo.toml` and `Cargo.lock`, then publish a stable GitHub release tagged `vX.Y.Z` at that commit. The workflow checks the tag, runs tests and verifies the package before requesting a short-lived publishing token. It installs the published version and checks the CLI. Drafts and prereleases do not publish to crates.io.
 
 [MIT License](LICENSE) · [Spring icon by Devicon](https://github.com/devicons/devicon/tree/v2.16.0/icons/spring)
