@@ -49,22 +49,36 @@ pub fn message(frame: &mut Frame, title: &str, body: &str) {
     message_in(frame, frame.area(), title, body);
 }
 
-pub fn draw(frame: &mut Frame, app: &App) -> usize {
-    let mut scroll = app.scroll;
-    let area = frame.area();
-    if small(area) {
-        message(frame, "Resize", "Resize to 40 × 12 or larger. Ctrl+C quit");
-        return scroll;
+// Spring leaf in Unicode Braille cells (two columns of four dots each).
+const LEAF: [&str; 4] = ["⠀⣠⣶⣿⣿⣿⠶⠐⣇", "⣼⡿⠛⠉⠉⠀⢀⠔⢹", "⢻⣇⣀⡤⠔⠊⠁⢀⣼", "⠀⠙⠤⣶⣶⣶⠾⠛⠁"];
+const SMALL_LEAF: [&str; 2] = ["⣰⠾⠛⢓⢾", "⠙⢦⣮⡥⠞"];
+
+fn draw_header(frame: &mut Frame, area: Rect, app: &App, logo: &[&'static str]) {
+    let offset = if logo.is_empty() {
+        line(frame, area, 0, " SpringKit ".black().bg(GREEN).bold());
+        12
+    } else {
+        for (y, row) in logo.iter().enumerate() {
+            line(frame, area, y as u16, format!(" {row}").fg(GREEN));
+        }
+        logo[0].width() as u16 + 3
+    };
+    let text = Rect::new(area.x + offset, area.y, area.width - offset, area.height);
+    let label_row = area.height / 2;
+    if !logo.is_empty() {
+        line(
+            frame,
+            text,
+            label_row - 1,
+            Line::from(vec![
+                "SpringKit".fg(GREEN).bold(),
+                concat!("  v", env!("CARGO_PKG_VERSION")).fg(MUTED),
+            ]),
+        );
     }
-    let [header, body, status, help] = Layout::vertical([
-        Constraint::Length(1),
-        Constraint::Min(6),
-        Constraint::Length(2),
-        Constraint::Length(1),
-    ])
-    .areas(area);
+    let count = format!("  {} selected", app.draft.selected.len());
+    let available = text.width as usize - count.width();
     let destination = app.destination().display().to_string();
-    let available = area.width.saturating_sub(30) as usize;
     let label = if destination.width() > available {
         format!("…{}", tail(&destination, available - 1))
     } else {
@@ -72,14 +86,32 @@ pub fn draw(frame: &mut Frame, app: &App) -> usize {
     };
     line(
         frame,
-        header,
-        0,
-        Line::from(vec![
-            " SpringKit ".black().bg(GREEN).bold(),
-            format!("  {label}").bold(),
-            format!("   {} selected", app.draft.selected.len()).fg(GREEN),
-        ]),
+        text,
+        label_row,
+        Line::from(vec![label.bold(), count.fg(GREEN)]),
     );
+}
+
+pub fn draw(frame: &mut Frame, app: &App) -> usize {
+    let mut scroll = app.scroll;
+    let area = frame.area();
+    if small(area) {
+        message(frame, "Resize", "Resize to 40 × 12 or larger. Ctrl+C quit");
+        return scroll;
+    }
+    let logo: &[&str] = match area.height {
+        22.. => &LEAF,
+        14.. => &SMALL_LEAF,
+        _ => &[],
+    };
+    let [header, body, status, help] = Layout::vertical([
+        Constraint::Length(logo.len().max(1) as u16),
+        Constraint::Min(6),
+        Constraint::Length(2),
+        Constraint::Length(1),
+    ])
+    .areas(area);
+    draw_header(frame, header, app, logo);
     let hint = match app.mode {
         Mode::Folder { .. } => {
             let block = panel("Parent folder".into(), true);

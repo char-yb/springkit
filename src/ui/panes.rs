@@ -90,7 +90,7 @@ pub(super) fn dependencies(frame: &mut Frame, area: Rect, app: &App) {
         let mark = if app.incompatible(&item.id) {
             "!"
         } else if checked {
-            "x"
+            "v"
         } else {
             " "
         };

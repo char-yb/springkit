@@ -139,6 +139,32 @@ fn stale_compatibility_cannot_unblock() {
 }
 
 #[test]
+fn header_keeps_destination_and_count_when_resized() {
+    let mut app = App::new(sample());
+    app.parent = "long-folder/".repeat(10);
+    app.draft.selected.insert("web".into());
+    for (w, h, logo) in [(96, 22, "⣠⣶⣿"), (40, 16, "⣰⠾⠛"), (40, 12, "SpringKit")] {
+        let mut terminal =
+            ratatui::Terminal::new(ratatui::backend::TestBackend::new(w, h)).unwrap();
+        terminal
+            .draw(|frame| {
+                crate::ui::draw(frame, &app);
+            })
+            .unwrap();
+        let text: String = terminal
+            .backend()
+            .buffer()
+            .content
+            .iter()
+            .map(|cell| cell.symbol())
+            .collect();
+        for expected in [logo, "SpringKit", "demo", "1 selected", "Project"] {
+            assert!(text.contains(expected), "{expected} missing at {w}x{h}");
+        }
+    }
+}
+
+#[test]
 fn layout_keeps_focus_on_resize() {
     use ratatui::{Terminal, backend::TestBackend};
     let mut a = App::new(sample());
@@ -174,6 +200,7 @@ fn incompatible_selection_is_easy_to_remove_after_a_filtered_search() {
     app.compatible(2, ["data-jpa".into()].into());
     app.key(Tab);
     assert_eq!(app.results()[app.hit], 0);
+    assert!(screen_text(&app).contains("[!] Spring Web"));
     app.key(Char(' '));
     assert!(app.draft.selected.is_empty());
     assert!(app.blocker().is_none());
@@ -259,6 +286,19 @@ fn screen_text(app: &App) -> String {
         .iter()
         .map(|c| c.symbol())
         .collect()
+}
+
+#[test]
+fn dependency_marker_tracks_selection_while_focused() {
+    let mut app = App::new(sample());
+    app.compatible(1, ["data-jpa".into()].into());
+    app.query = "jpa".into();
+    app.key(Tab);
+    assert!(screen_text(&app).contains("[ ] Spring Data JPA"));
+    app.key(Char(' '));
+    assert!(screen_text(&app).contains("[v] Spring Data JPA"));
+    app.key(Char(' '));
+    assert!(screen_text(&app).contains("[ ] Spring Data JPA"));
 }
 
 #[test]
