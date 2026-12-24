@@ -9,9 +9,32 @@ SpringKit creates a Spring Boot project by default in `./<artifactId>` using [Sp
 
 ## Install SpringKit
 
-SpringKit supports macOS and Linux. Choose one installation method.
+### Quick install with curl (recommended)
+
+On a new Mac, open **Terminal** and paste this line. It also works on Linux. You do not need Homebrew, Rust, Cargo, Git, a JDK or administrator access.
+
+```sh
+curl -fsSL https://github.com/char-yb/springkit/releases/latest/download/install.sh | sh
+```
+
+Open a new terminal to check the version and create your first project.
+
+```sh
+springkit --version
+springkit init
+```
+
+To start immediately in the same terminal, run `"$HOME/.local/bin/springkit" init`.
+
+The [installer](https://github.com/char-yb/springkit/releases/latest/download/install.sh) selects the macOS or Linux binary for ARM64 or x86-64, verifies its SHA-256 digest and installs it at `~/.local/bin/springkit`. It requires `curl` and either `sha256sum` or `shasum`. If `~/.local/bin` is missing from `PATH`, the installer adds it to `~/.zshrc` (or `$ZDOTDIR/.zshrc`) for Zsh or `~/.bashrc` for Bash. For other shells, add that directory to your path manually.
+
+Rerun the install command to update. To remove the binary, run `rm "$HOME/.local/bin/springkit"`. Keep the PATH entry if you use other tools in that directory. You can also [download the binaries and SHA256SUMS](https://github.com/char-yb/springkit/releases/latest) directly.
+
+Choose one installation method. If you already use Homebrew or Cargo, update through the same tool to avoid duplicate installations.
 
 ### Homebrew
+
+Homebrew is optional. On a fresh Mac, use the curl command above. `brew install springkit` alone requires both Homebrew and the SpringKit tap.
 
 #### First install
 
@@ -228,6 +251,8 @@ cargo test
 Tests use fixtures, loopback HTTP and the system `script` utility for terminal restoration. They require no external service.
 
 ## Publishing releases
+
+Each published stable release triggers native builds for Apple Silicon and Intel Macs and for ARM64 and x86-64 Linux. The workflow builds the tagged source using the lockfile, checks the CLI on each platform and uploads the binaries, `SHA256SUMS` and `install.sh` to the release. It then tests the public installer with a temporary home directory on each platform. Allow the workflow to finish before sharing the new release.
 
 After the first manual publication, configure [Trusted Publishing](https://crates.io/docs/trusted-publishing/) in the crate settings once. Select GitHub, set the owner to `char-yb`, the repository to `springkit` and the workflow filename to `publish-crates.yml`. Leave the environment blank.
 
