@@ -3,7 +3,7 @@ import io
 import tarfile
 import unittest
 
-from update_formula import newest, stable_tag, update
+from update_formula import current, newest, source_url, stable_tag, update
 
 
 def archive(version, locked=None):
@@ -24,7 +24,13 @@ def archive(version, locked=None):
 
 class FormulaTests(unittest.TestCase):
     def setUp(self):
-        self.formula = '  url "old"\n  version "0.1.0"\n  sha256 "' + '0' * 64 + '"\n  license "MIT"\n'
+        self.formula = f'  url "{source_url("v0.1.0")}"\n  sha256 "' + '0' * 64 + '"\n  license "MIT"\n'
+
+    def test_only_canonical_release_urls_are_accepted(self):
+        for text in ("other/springkit", "char-yb/fork"):
+            with self.assertRaises(ValueError):
+                current(self.formula.replace("char-yb/springkit", text))
+        self.assertEqual(current(self.formula.replace("v0.1.0", "0.1.0")), (0, 1, 0))
 
     def test_latest_numeric_stable_tag(self):
         self.assertIsNone(newest(["v1.0.0-rc1", "nightly"]))
@@ -34,7 +40,8 @@ class FormulaTests(unittest.TestCase):
         data = archive("0.10.0")
         result = update(self.formula, "v0.10.0", data)
         self.assertIn('/archive/refs/tags/v0.10.0.tar.gz"', result)
-        self.assertIn('version "0.10.0"', result)
+        self.assertNotIn('  version "', result)
+        self.assertEqual(current(result), (0, 10, 0))
         self.assertIn(hashlib.sha256(data).hexdigest(), result)
         self.assertTrue(result.endswith('  license "MIT"\n'))
         self.assertEqual(update(result, "v0.10.0", data), result)

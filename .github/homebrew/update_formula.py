@@ -10,6 +10,7 @@ import tomllib
 from pathlib import Path
 
 FORMULA = Path("Formula/springkit.rb")
+ARCHIVE_BASE = "https://github.com/char-yb/springkit/archive/refs/tags/"
 VERSION = re.compile(r"v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 
 
@@ -32,14 +33,17 @@ def stable_tag(releases):
 
 
 def current(formula):
-    versions = re.findall(r'^  version "([^"]+)"$', formula, re.MULTILINE)
-    if len(versions) != 1:
-        raise ValueError("Expected exactly one formula version")
-    return version(versions[0])
+    urls = re.findall(r'^  url "([^"]+)"$', formula, re.MULTILINE)
+    if len(urls) != 1:
+        raise ValueError("Expected exactly one formula URL")
+    tag = urls[0].removeprefix(ARCHIVE_BASE).removesuffix(".tar.gz")
+    if urls[0] != source_url(tag):
+        raise ValueError("Expected a SpringKit release archive")
+    return version(tag)
 
 
 def source_url(tag):
-    return f"https://github.com/char-yb/springkit/archive/refs/tags/{tag}.tar.gz"
+    return f"{ARCHIVE_BASE}{tag}.tar.gz"
 
 
 def verify_archive(data, expected):
@@ -69,7 +73,6 @@ def update(formula, tag, data):
     verify_archive(data, number)
     for field, value in {
         "url": source_url(tag),
-        "version": number,
         "sha256": hashlib.sha256(data).hexdigest(),
     }.items():
         formula, count = re.subn(

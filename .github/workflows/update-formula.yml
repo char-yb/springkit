@@ -47,6 +47,7 @@ jobs:
           git diff -- "$file"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          version=$(awk -F'"' '/^  version / {print $2}' "$file")
+          version=$(sed -En 's|^  url ".*/tags/v?([0-9.]+)\.tar\.gz"$|\1|p' "$file")
+          test -n "$version"
           git commit -m "brew: update SpringKit to $version" -- "$file"
           git push origin HEAD:main
