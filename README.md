@@ -14,7 +14,7 @@ SpringKit creates a Spring Boot project by default in `./<artifactId>` using [Sp
 On a new Mac, open **Terminal** and paste this line. It also works on Linux. You do not need Homebrew, Rust, Cargo, Git, a JDK or administrator access.
 
 ```sh
-curl -fsSL https://github.com/char-yb/springkit/releases/latest/download/install.sh | sh
+curl -fsSL https://char-yb.github.io/springkit | sh
 ```
 
 Open a new terminal to check the version and create your first project.
@@ -26,7 +26,7 @@ springkit init
 
 To start immediately in the same terminal, run `"$HOME/.local/bin/springkit" init`.
 
-The [installer](https://github.com/char-yb/springkit/releases/latest/download/install.sh) selects the macOS or Linux binary for ARM64 or x86-64, verifies its SHA-256 digest and installs it at `~/.local/bin/springkit`. It requires `curl` and either `sha256sum` or `shasum`. If `~/.local/bin` is missing from `PATH`, the installer adds it to `~/.zshrc` (or `$ZDOTDIR/.zshrc`) for Zsh or `~/.bashrc` for Bash. For other shells, add that directory to your path manually.
+The [Pages script](.github/release/pages/index.html) fetches the [latest stable installer](https://github.com/char-yb/springkit/releases/latest/download/install.sh) on every run. The installer selects the macOS or Linux binary for ARM64 or x86-64, verifies its SHA-256 digest and installs it at `~/.local/bin/springkit`. It requires `curl` and either `sha256sum` or `shasum`. If `~/.local/bin` is missing from `PATH`, the installer adds it to `~/.zshrc` (or `$ZDOTDIR/.zshrc`) for Zsh or `~/.bashrc` for Bash. For other shells, add that directory to your path manually.
 
 Rerun the install command to update. To remove the binary, run `rm "$HOME/.local/bin/springkit"`. Keep the PATH entry if you use other tools in that directory. You can also [download the binaries and SHA256SUMS](https://github.com/char-yb/springkit/releases/latest) directly.
 
@@ -34,38 +34,16 @@ Choose one installation method. If you already use Homebrew or Cargo, update thr
 
 ### Homebrew
 
-Homebrew is optional. On a fresh Mac, use the curl command above. `brew install springkit` alone requires both Homebrew and the SpringKit tap.
-
-#### First install
-
-With [Homebrew](https://brew.sh/) installed, run this line on macOS or Linux. You do not need to clone SpringKit or install Cargo yourself.
+Register the tap and install SpringKit in one step.
 
 ```sh
 brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew install springkit
 ```
 
-Homebrew fetches the [formula](Formula/springkit.rb) from this repository, verifies the source checksum and installs Rust as a build dependency. The first build may take a few minutes. Run `springkit` for help or `springkit init` to create a project.
+Once tapped, use `brew install springkit`. To upgrade, run `brew update && brew upgrade springkit`. To remove, run `brew uninstall springkit` and `brew untap char-yb/springkit`.
 
-Verify the installation and start a project.
-
-```sh
-springkit --version
-springkit init
-```
-
-#### Already registered the SpringKit tap?
-
-SpringKit is distributed through this repository's tap. The first install command registers the tap URL because SpringKit is not in Homebrew Core. Once the tap is registered, you can install with just the formula name.
-
-```sh
-brew install springkit
-```
-
-Use `brew update && brew upgrade springkit` to update an existing installation. If a different tap provides the same name, use `char-yb/springkit/springkit` to select this formula explicitly.
-
-**Already installed with Homebrew?** [Check your tap before upgrading](#migrate-an-existing-homebrew-installation).
-
-#### Migrate an existing Homebrew installation
+<details>
+<summary>Using the retired homebrew-springkit tap? Migrate your installation</summary>
 
 The old tap repository has been removed. If `brew update` reports `Repository not found` for SpringKit, migrate the local tap before retrying. You can keep your installed CLI and generated projects. Cargo users can skip this section.
 
@@ -78,9 +56,9 @@ git -C "$tap" config --local --get remote.origin.url
 
 | Repository in the URL | Next step |
 | --- | --- |
-| `char-yb/springkit` | Already configured. [Upgrade normally](#upgrade-or-remove-springkit). |
+| `char-yb/springkit` | Already configured. Run `brew update && brew upgrade springkit`. |
 | `char-yb/homebrew-springkit` | Follow the one-time migration below. |
-| No local tap directory | Use the [first install command](#first-install) to register the source repository. |
+| No local tap directory | Use the [first install command](#homebrew) to register the source repository. |
 
 Keep the same terminal open. Check that the tap is on a clean `main` branch with no local commits ahead of the remote and no branch named `springkit-legacy`. If the address is unfamiliar or any check fails, stop and review your local changes before continuing.
 
@@ -106,11 +84,7 @@ springkit --version
 springkit init --help
 ```
 
-#### Upgrade or remove SpringKit
-
-For subsequent upgrades, run `brew update && brew upgrade char-yb/springkit/springkit`.
-
-To remove SpringKit, run `brew uninstall char-yb/springkit/springkit` followed by `brew untap char-yb/springkit`.
+</details>
 
 ### Cargo
 
@@ -252,7 +226,7 @@ Tests use fixtures, loopback HTTP and the system `script` utility for terminal r
 
 ## Publishing releases
 
-Each published stable release triggers native builds for Apple Silicon and Intel Macs and for ARM64 and x86-64 Linux. The workflow builds the tagged source using the lockfile, checks the CLI on each platform and uploads the binaries, `SHA256SUMS` and `install.sh` to the release. It then tests the public installer with a temporary home directory on each platform. Allow the workflow to finish before sharing the new release.
+Each published stable release triggers native builds for Apple Silicon and Intel Macs and for ARM64 and x86-64 Linux. The workflow builds the tagged source using the lockfile, checks the CLI on each platform and uploads the binaries, `SHA256SUMS` and `install.sh` to the release. It then tests the public installer with a temporary home directory on each platform. Allow the workflow to finish before sharing the new release. The Pages URL follows GitHub’s latest release automatically. No Pages redeployment is needed for a version change.
 
 After the first manual publication, configure [Trusted Publishing](https://crates.io/docs/trusted-publishing/) in the crate settings once. Select GitHub, set the owner to `char-yb`, the repository to `springkit` and the workflow filename to `publish-crates.yml`. Leave the environment blank.
 
