@@ -11,7 +11,9 @@ SpringKit creates a Spring Boot project by default in `./<artifactId>` using [Sp
 
 SpringKit supports macOS and Linux. Choose one installation method.
 
-### Homebrew (recommended)
+### Homebrew
+
+#### First install
 
 With [Homebrew](https://brew.sh/) installed, run this line on macOS or Linux. You do not need to clone SpringKit or install Cargo yourself.
 
@@ -21,7 +23,22 @@ brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew inst
 
 Homebrew fetches the [formula](Formula/springkit.rb) from this repository, verifies the source checksum and installs Rust as a build dependency. The first build may take a few minutes. Run `springkit` for help or `springkit init` to create a project.
 
-The explicit URL is required the first time because the tap lives in this repository. `char-yb/springkit` is the tap name. After registering it, use `brew install springkit` or the full formula name `brew install char-yb/springkit/springkit`.
+Verify the installation and start a project.
+
+```sh
+springkit --version
+springkit init
+```
+
+#### Already registered the SpringKit tap?
+
+SpringKit is distributed through this repository's tap. The first install command registers the tap URL because SpringKit is not in Homebrew Core. Once the tap is registered, you can install with just the formula name.
+
+```sh
+brew install springkit
+```
+
+Use `brew update && brew upgrade springkit` to update an existing installation. If a different tap provides the same name, use `char-yb/springkit/springkit` to select this formula explicitly.
 
 **Already installed with Homebrew?** [Check your tap before upgrading](#migrate-an-existing-homebrew-installation).
 
@@ -40,7 +57,7 @@ git -C "$tap" config --local --get remote.origin.url
 | --- | --- |
 | `char-yb/springkit` | Already configured. [Upgrade normally](#upgrade-or-remove-springkit). |
 | `char-yb/homebrew-springkit` | Follow the one-time migration below. |
-| No local tap directory | Use the [first install command](#homebrew) to register the source repository. |
+| No local tap directory | Use the [first install command](#first-install) to register the source repository. |
 
 Keep the same terminal open. Check that the tap is on a clean `main` branch with no local commits ahead of the remote and no branch named `springkit-legacy`. If the address is unfamiliar or any check fails, stop and review your local changes before continuing.
 
