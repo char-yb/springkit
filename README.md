@@ -37,10 +37,10 @@ Choose one installation method. If you already use Homebrew or Cargo, update thr
 Register the tap and install SpringKit in one step.
 
 ```sh
-brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew install springkit
+brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew install char-yb/springkit/springkit
 ```
 
-Once tapped, use `brew install springkit`. To upgrade, run `brew update && brew upgrade springkit`. To remove, run `brew uninstall springkit` and `brew untap char-yb/springkit`.
+The full name [trusts only this formula](https://docs.brew.sh/Tap-Trust). After the first install, you can use `brew install springkit`. To upgrade, run `brew update && brew upgrade springkit`. To remove, run `brew uninstall springkit` and `brew untap char-yb/springkit`.
 
 <details>
 <summary>Using the retired homebrew-springkit tap? Migrate your installation</summary>
