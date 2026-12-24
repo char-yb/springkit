@@ -4,6 +4,7 @@ use std::ffi::OsString;
 
 pub enum Command {
     Init,
+    Docker(Vec<OsString>),
     Deps(Action),
     DepsHelp,
     Help,
@@ -15,6 +16,7 @@ impl Command {
     pub fn parse(args: &[OsString]) -> Option<Self> {
         match args {
             [] => Some(Self::Help),
+            [cmd, rest @ ..] if cmd == "docker" => Some(Self::Docker(rest.to_vec())),
             [arg] => match arg.to_str()? {
                 "inspect" => Some(Self::Deps(Action::Inspect)),
                 "deps" => Some(Self::DepsHelp),
@@ -24,6 +26,7 @@ impl Command {
                 _ => None,
             },
             [first, second] => match (first.to_str()?, second.to_str()?) {
+                ("help", "docker") => Some(Self::Docker(vec!["--help".into()])),
                 ("deps", "check") => Some(Self::Deps(Action::Check(None))),
                 ("help", "deps") | ("deps", "--help" | "-h") => Some(Self::DepsHelp),
                 ("help", "init") | ("init", "--help" | "-h") => Some(Self::InitHelp),
@@ -68,6 +71,7 @@ Commands:
   init            Create a Spring Boot project interactively
   inspect         List direct dependencies in the current directory
   deps            Search, check or edit project dependencies
+  docker          Choose local services and preview a Docker Compose file
   help [command]  Show this guide or help for a command
 
 Options:

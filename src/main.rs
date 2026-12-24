@@ -2,6 +2,7 @@
 mod app;
 mod cli;
 mod deps;
+mod docker;
 mod domain;
 mod initializr;
 mod project;
@@ -23,6 +24,7 @@ fn main() -> anyhow::Result<ExitCode> {
     };
     match command {
         Command::Help => println!("{}", cli::GUIDE),
+        Command::Docker(args) => docker::run(&args)?,
         Command::Deps(action) => deps::run(action)?,
         Command::DepsHelp => println!("{}", cli::DEPS_HELP),
         Command::InitHelp => println!("{}", cli::INIT_HELP),

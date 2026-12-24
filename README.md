@@ -43,6 +43,7 @@ Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#c
 | Create a Kotlin or Java service and review warnings | [Project walkthrough](docs/init.md) |
 | Inspect an existing build or preview a dependency edit | [Existing projects](docs/existing-projects.md) |
 | Find a starter and check Spring Boot compatibility | [Dependency search and checks](docs/dependency-checks.md) |
+| Set up local databases or Redis only when needed | [Optional Docker services](docs/docker.md) · unreleased |
 
 ## Existing projects
 
@@ -58,6 +59,17 @@ springkit deps add web
 ```
 
 The last command previews one starter declaration. Only `--apply` writes changes. Run `springkit deps check` to review all recognized direct declarations or `springkit deps --help` for edit syntax.
+
+## Optional Docker services (unreleased)
+
+Skip this step if you already have a development environment. The source build includes a separate picker with every service initially off. Project generation stays unchanged.
+
+```sh
+springkit docker                         # Choose services and ports interactively
+springkit docker postgres:15432 redis    # Or preview a specific combination
+```
+
+[Save the Compose file and connect Spring Boot](docs/docker.md). SpringKit never starts Docker, edits your application settings or replaces an existing Compose file.
 
 ## Network and privacy
 

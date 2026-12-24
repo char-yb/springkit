@@ -35,7 +35,7 @@ fn subcommand_help_and_version_are_offline() {
 }
 
 #[test]
-fn only_init_enters_the_terminal() {
+fn reject_invalid_commands_and_noninteractive_init() {
     for args in [
         &["unknown"][..],
         &["help", "unknown"],

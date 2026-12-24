@@ -19,7 +19,7 @@ impl Session {
     pub fn enter() -> Result<(Self, Screen)> {
         ensure!(
             io::stdin().is_terminal() && io::stdout().is_terminal(),
-            "Run springkit init directly in an interactive terminal without pipes or redirection."
+            "Run SpringKit directly in an interactive terminal without pipes or redirection."
         );
         enable_raw_mode()?;
         let guard = Self;
