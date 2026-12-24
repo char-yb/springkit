@@ -79,6 +79,28 @@ jobs:
           cp "target/$TARGET/release/springkit" "$ASSET"
           test "$(./"$ASSET" --version)" = "springkit ${TAG#v}"
           ./"$ASSET" init --help
+      - name: Test the installer on the same Mac before upload
+        if: runner.os == 'macOS'
+        shell: sh
+        run: |
+          set -eu
+          export HOME="$(mktemp -d)" PATH=/usr/bin:/bin SHELL=/bin/zsh
+          export ZDOTDIR="$HOME"
+          key=$(printf '%s' "${ASSET#springkit-}" | tr 'a-z-' 'A-Z_')
+          digest=$(shasum -a 256 "$ASSET" | cut -d' ' -f1)
+          sed -e "s/@TAG@/$TAG/g" -e "s/@SHA_${key}@/$digest/g" \
+            .github/release/install.sh.in > "$HOME/install.sh"
+
+          # The release is not public yet. Check the URL and supply this Mac's build.
+          curl() {
+            while [ "$1" != "-o" ]; do shift; done
+            test "$3" = "https://github.com/$GH_REPO/releases/download/$TAG/$ASSET"
+            cp "$ASSET" "$2"
+          }
+          . "$HOME/install.sh"
+          cmp "$ASSET" "$HOME/.local/bin/springkit"
+          test "$("$HOME/.local/bin/springkit" --version)" = "springkit ${TAG#v}"
+          "$HOME/.local/bin/springkit" init --help
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.ASSET }}
@@ -121,12 +143,20 @@ jobs:
         run: |
           gh release upload "$TAG" springkit-* SHA256SUMS --clobber
           gh release upload "$TAG" install.sh --clobber
+      - name: Compare public downloads with the tested files
+        working-directory: dist
+        run: |
+          for file in springkit-* SHA256SUMS install.sh; do
+            curl --retry 4 --retry-all-errors -fsSL \
+              "https://github.com/$GH_REPO/releases/download/$TAG/$file" -o "$RUNNER_TEMP/$file"
+            cmp "$file" "$RUNNER_TEMP/$file"
+          done
 
   verify:
     needs: publish
     strategy:
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Install from GitHub Releases with only system tools
