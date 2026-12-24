@@ -1,8 +1,8 @@
 class Springkit < Formula
   desc "Terminal project generator for Spring Initializr"
   homepage "https://github.com/char-yb/springkit"
-  url "https://github.com/char-yb/springkit/archive/refs/tags/v0.1.5.tar.gz"
-  sha256 "211f43ce37b41acc169cff3272dc4f45d5e5b116fbdd57f0a47dfbc591f2cc66"
+  url "https://github.com/char-yb/springkit/archive/refs/tags/v0.1.6.tar.gz"
+  sha256 "a09bf6a79b54b14c81709f6cde7f6cdbde97bd2673c94499b6d1202a7b6e4614"
   license "MIT"
 
   depends_on "rust" => :build
