@@ -2,7 +2,7 @@
 
 # Choose your local services
 
-**Available in the source build after v0.2.0.** [Build this checkout](existing-projects.md#optional-source-build), then enter your application directory. You can also try it in an empty folder.
+[Install SpringKit](installation.md) v0.3.0 or later, then enter your application directory. You can also try it in an empty folder.
 
 Skip this command if your team already supplies a database, a Compose stack or Testcontainers. `springkit init` has no new setup step. SpringKit needs neither Docker nor internet access to generate the file. Starting services later requires a running Docker engine and Docker Compose with `--wait` support.
 

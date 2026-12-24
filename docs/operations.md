@@ -2,7 +2,7 @@
 
 # Run and operate a local Spring Boot application
 
-[Build the current checkout](existing-projects.md#optional-source-build) to try these commands. They are not in v0.2.0. Nothing here is required by `springkit init`. Use only trusted projects. Wrappers, build scripts, Dockerfiles, images and Compose files can execute code.
+[Install SpringKit](installation.md) v0.3.0 or later. Nothing here is required by `springkit init`. Use only trusted projects. Wrappers, build scripts, Dockerfiles, images and Compose files can execute code.
 
 ## Run or build
 

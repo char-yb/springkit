@@ -31,7 +31,7 @@ springkit init
 
 Press **/** to search, **Space** to select a dependency and **Enter** in the dependency pane to review. **P** changes the destination. SpringKit saves to `./<artifactId>` by default and never overwrites an existing project.
 
-In the [source build](docs/existing-projects.md#optional-source-build) after v0.2.0, use **← / →** to switch panes and **↑ / ↓** to move between rows. You can also click fields, dependencies and footer actions, or scroll with the mouse wheel.
+In v0.3.0 and later, use **← / →** to switch panes and **↑ / ↓** to move between rows. You can also click fields, dependencies and footer actions, or scroll with the mouse wheel.
 
 Selected dependencies show `[v]`. In this [Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
 
@@ -47,9 +47,9 @@ Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#c
 | Create a Kotlin or Java service and review warnings | [Project walkthrough](docs/init.md) |
 | Inspect an existing build or preview a dependency edit | [Existing projects](docs/existing-projects.md) |
 | Find a starter and check Spring Boot compatibility | [Dependency search and checks](docs/dependency-checks.md) |
-| Set up local databases or Redis only when needed | [Optional Docker services](docs/docker.md) · unreleased |
-| Run, build or deploy an app locally | [Local operations](docs/operations.md) · unreleased |
-| Monitor Actuator, follow logs or roll back an image | [Monitoring and recovery](docs/operations.md#monitor-a-local-application) · unreleased |
+| Set up local databases or Redis only when needed | [Optional Docker services](docs/docker.md) |
+| Run, build or deploy an app locally | [Local operations](docs/operations.md) |
+| Monitor Actuator, follow logs or roll back an image | [Monitoring and recovery](docs/operations.md#monitor-a-local-application) |
 
 ## Existing projects
 
@@ -66,9 +66,9 @@ springkit deps add web
 
 The last command previews one starter declaration. Only `--apply` writes changes. Run `springkit deps check` to review all recognized direct declarations or `springkit deps --help` for edit syntax.
 
-## Optional Docker services (unreleased)
+## Optional Docker services
 
-Docker services and local operations require a [build from source](docs/existing-projects.md#optional-source-build) after v0.2.0.
+Docker services and local operations require [SpringKit v0.3.0 or later](docs/installation.md).
 
 Skip this step if you already have a development environment. The picker starts with every service off and opens only when you run `springkit docker` without arguments.
 
@@ -81,7 +81,7 @@ springkit docker postgres:15432 redis    # Or preview a specific combination
 
 [Save the Compose file and connect Spring Boot](docs/docker.md). The `docker` generator leaves containers, application settings and existing Compose files untouched.
 
-## Local operations (unreleased)
+## Local operations
 
 From a trusted Spring Boot module, preview a build and a local deployment. Each command works independently.
 

@@ -29,9 +29,9 @@ Build and language are independent. For a Java project with Maven, select **Mave
 
 At 88 columns or more, both panes are visible. Use **Tab** or **Shift+Tab** at any width to switch panes. The minimum size is 40 × 12.
 
-#### Arrow keys and mouse (source build after v0.2.0)
+#### Arrow keys and mouse (v0.3.0 and later)
 
-In v0.2.0, **← / →** cycle through field values. In the [source build](existing-projects.md#optional-source-build), they move between Project and Dependencies. From Dependencies, **→** opens Review and **←** goes back from Review. In a text field, **← / →** move the cursor.
+In v0.2.0, **← / →** cycle through field values. In v0.3.0 and later, they move between Project and Dependencies. From Dependencies, **→** opens Review and **←** goes back from Review. In a text field, **← / →** move the cursor.
 
 In terminals with mouse reporting, click a field to edit it, a choice to apply it, or a dependency row to toggle it. Click the destination to change folders. The wheel moves through the pane under the pointer. You can also click the action labels at the bottom.
 
@@ -53,7 +53,7 @@ Choosing a folder fills the input. Check the preview and press **Enter** to appl
 
 ### 2. Select dependencies
 
-Press **/** and type `spring web`. Press **Enter** to focus the results, then **Space** on Spring Web. Repeat with `spring data jpa`. Search matches names, IDs and categories locally. In the source build, **↑** on the first result returns to the search field and **↓** returns to the results.
+Press **/** and type `spring web`. Press **Enter** to focus the results, then **Space** on Spring Web. Repeat with `spring data jpa`. Search matches names, IDs and categories locally. In v0.3.0 and later, **↑** on the first result returns to the search field and **↓** returns to the results.
 
 ![Spring Data JPA is checked. The header shows two selections even though the filter only shows one result.](screenshots/dependencies.png)
 
@@ -71,7 +71,7 @@ SpringKit checks the staged project's dependency metadata before creating the de
 
 ![Dependency warnings show a Commons Lang advisory, incomplete coverage and the default No decision.](screenshots/consent.png)
 
-**The default is No.** Scroll through the report. If you are unsure, press **N** or **Esc** to discard the staged copy and return to review. Press **Esc** again to change settings. Press **Y** to accept the displayed risks and save this project. In the source build, clicking **Y Save anyway** also accepts them. **Enter** never accepts a warning.
+**The default is No.** Scroll through the report. If you are unsure, press **N** or **Esc** to discard the staged copy and return to review. Press **Esc** again to change settings. Press **Y** to accept the displayed risks and save this project. In v0.3.0 and later, clicking **Y Save anyway** also accepts them. **Enter** never accepts a warning.
 
 On success the terminal returns to your shell and prints the created path.
 
