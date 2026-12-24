@@ -1,8 +1,11 @@
 //! Parse the command line before starting any network or terminal work.
+use crate::deps::{Action, Edit};
 use std::ffi::OsString;
 
 pub enum Command {
     Init,
+    Deps(Action),
+    DepsHelp,
     Help,
     InitHelp,
     Version,
@@ -13,15 +16,44 @@ impl Command {
         match args {
             [] => Some(Self::Help),
             [arg] => match arg.to_str()? {
+                "inspect" => Some(Self::Deps(Action::Inspect)),
+                "deps" => Some(Self::DepsHelp),
                 "init" => Some(Self::Init),
                 "help" | "--help" | "-h" => Some(Self::Help),
                 "--version" | "-V" => Some(Self::Version),
                 _ => None,
             },
             [first, second] => match (first.to_str()?, second.to_str()?) {
+                ("deps", "check") => Some(Self::Deps(Action::Check(None))),
+                ("help", "deps") | ("deps", "--help" | "-h") => Some(Self::DepsHelp),
                 ("help", "init") | ("init", "--help" | "-h") => Some(Self::InitHelp),
                 _ => None,
             },
+            [cmd, action, value] if cmd == "deps" && (action == "search" || action == "check") => {
+                let value = value.to_str()?.trim();
+                if value.is_empty() || value.starts_with('-') {
+                    return None;
+                }
+                Some(Self::Deps(if action == "search" {
+                    Action::Search(value.into())
+                } else {
+                    Action::Check(Some(value.into()))
+                }))
+            }
+            [cmd, action, coordinate, rest @ ..]
+                if cmd == "deps"
+                    && (rest.is_empty() || matches!(rest, [flag] if flag == "--apply")) =>
+            {
+                Some(Self::Deps(Action::Edit(Edit {
+                    add: match action.to_str()? {
+                        "add" => true,
+                        "remove" => false,
+                        _ => return None,
+                    },
+                    coordinate: coordinate.to_str()?.into(),
+                    apply: !rest.is_empty(),
+                })))
+            }
             _ => None,
         }
     }
@@ -34,6 +66,8 @@ Usage: springkit [command]
 
 Commands:
   init            Create a Spring Boot project interactively
+  inspect         List direct dependencies in the current directory
+  deps            Search, check or edit project dependencies
   help [command]  Show this guide or help for a command
 
 Options:
@@ -54,3 +88,17 @@ Requires an interactive terminal and internet access.
   Space   Toggle a dependency
   Enter   Edit a field, review dependencies or confirm generation
   Esc     Go back or cancel";
+
+pub const DEPS_HELP: &str = "\
+Run in a directory with one pom.xml, build.gradle or build.gradle.kts.
+
+  springkit deps search <query>                Search by ID, name, category or coordinate
+  springkit deps check                         Review direct declarations
+  springkit deps check <id>                    Check an Initializr ID for this Boot version
+  springkit deps add <id|group:artifact> [--apply]
+  springkit deps remove <group:artifact> [--apply]
+
+Search, check and add by ID query Initializr for the exact Spring Boot version.
+ID edits support simple compile-scope Boot starters only. Coordinates work
+offline and require an already managed version. Preview first, then use --apply.
+No related plugins, BOMs, tests or configuration files are changed.";

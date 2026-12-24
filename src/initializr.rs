@@ -10,6 +10,24 @@ use std::{
     time::Duration,
 };
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Dependency {
+    pub group_id: String,
+    pub artifact_id: String,
+    pub scope: String,
+    pub bom: Option<String>,
+    pub version: Option<String>,
+    pub repository: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Catalog {
+    pub boot_version: String,
+    pub dependencies: BTreeMap<String, Dependency>,
+}
+
 #[derive(Clone)]
 pub struct Api {
     base: String,
@@ -70,17 +88,31 @@ impl Api {
         )?)
     }
 
+    fn dependency_data(&self, boot: &str) -> Result<Vec<u8>> {
+        Self::read(
+            self.client
+                .get(format!("{}/dependencies", self.base))
+                .query(&[("bootVersion", boot)]),
+            4 << 20,
+        )
+    }
+
+    pub fn catalog(&self, boot: &str) -> Result<Catalog> {
+        let catalog: Catalog = serde_json::from_slice(&self.dependency_data(boot)?)
+            .context("Invalid Initializr catalog")?;
+        ensure!(
+            catalog.boot_version == boot && !catalog.dependencies.is_empty(),
+            "Missing catalog for the requested Spring Boot version"
+        );
+        Ok(catalog)
+    }
+
     pub fn dependencies(&self, boot: &str) -> Result<BTreeSet<String>> {
         #[derive(Deserialize)]
         struct Map {
             dependencies: BTreeMap<String, serde::de::IgnoredAny>,
         }
-        let bytes = Self::read(
-            self.client
-                .get(format!("{}/dependencies", self.base))
-                .query(&[("bootVersion", boot)]),
-            4 << 20,
-        )?;
+        let bytes = self.dependency_data(boot)?;
         Ok(serde_json::from_slice::<Map>(&bytes)
             .context("Invalid dependency data")?
             .dependencies

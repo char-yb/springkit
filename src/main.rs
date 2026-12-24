@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 mod app;
 mod cli;
+mod deps;
 mod domain;
 mod initializr;
 mod project;
@@ -22,6 +23,8 @@ fn main() -> anyhow::Result<ExitCode> {
     };
     match command {
         Command::Help => println!("{}", cli::GUIDE),
+        Command::Deps(action) => deps::run(action)?,
+        Command::DepsHelp => println!("{}", cli::DEPS_HELP),
         Command::InitHelp => println!("{}", cli::INIT_HELP),
         Command::Version => println!("springkit {}", env!("CARGO_PKG_VERSION")),
         Command::Init => {

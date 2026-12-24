@@ -148,3 +148,29 @@ fn download_limit_includes_32_mib() {
         }
     }
 }
+
+#[test]
+fn catalog_requires_an_exact_nonempty_version_response() {
+    let body = r#"{"bootVersion":"4.2.1","dependencies":{"web":{"groupId":"org.springframework.boot","artifactId":"spring-boot-starter-webmvc","scope":"compile"}}}"#;
+    let (api, req) = mock(200, body, 0);
+    let catalog = api.catalog("4.2.1").unwrap();
+    assert_eq!(
+        catalog.dependencies["web"].artifact_id,
+        "spring-boot-starter-webmvc"
+    );
+    assert!(
+        req.join()
+            .unwrap()
+            .starts_with("GET /dependencies?bootVersion=4.2.1 ")
+    );
+    for (status, response) in [
+        (200, body),
+        (200, r#"{"bootVersion":"4.0.0","dependencies":{}}"#),
+        (200, r#"{"bootVersion":"4.0.0","dependencies":{"web":{}}}"#),
+        (400, "unsupported"),
+    ] {
+        let (api, req) = mock(status, response, 0);
+        assert!(api.catalog("4.0.0").is_err());
+        req.join().unwrap();
+    }
+}
