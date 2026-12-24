@@ -11,37 +11,19 @@ SpringKit creates a Spring Boot project by default in `./<artifactId>` using [Sp
 
 SpringKit supports macOS and Linux. Choose one installation method.
 
-### Cargo
+### Homebrew (recommended)
 
-With a current stable [Rust toolchain](https://rust-lang.org/tools/install/), install or update [SpringKit from crates.io](https://crates.io/crates/springkit) without cloning the repository.
-
-```sh
-cargo install springkit
-```
-
-Check the installation with `springkit --version`. Run `springkit` for help or `springkit init` to create a project.
-
-#### Install from source
-
-To build the latest commit from GitHub, run the following command.
+With [Homebrew](https://brew.sh/) installed, run this line on macOS or Linux. You do not need to clone SpringKit or install Cargo yourself.
 
 ```sh
-cargo install --locked --git https://github.com/char-yb/springkit.git springkit
+brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew install springkit
 ```
 
-If your Git configuration rewrites GitHub URLs to an SSH alias, prefix the install command with `CARGO_NET_GIT_FETCH_WITH_CLI=true`. Rerun the command to update. If you already have a checkout, run `cargo install --locked --path .` there instead. If the shell cannot find SpringKit, add `export PATH="$HOME/.cargo/bin:$PATH"` to your shell profile for the default Cargo installation. To remove it, run `cargo uninstall springkit`.
+Homebrew fetches the [formula](Formula/springkit.rb) from this repository, verifies the source checksum and installs Rust as a build dependency. The first build may take a few minutes. Run `springkit` for help or `springkit init` to create a project.
 
-### Homebrew
+The explicit URL is required the first time because the tap lives in this repository. `char-yb/springkit` is the tap name. After registering it, use `brew install springkit` or the full formula name `brew install char-yb/springkit/springkit`.
 
-SpringKit ships its [Homebrew formula](Formula/springkit.rb) in this repository. **Already installed with Homebrew?** [Check your tap before upgrading](#migrate-an-existing-homebrew-installation).
-
-For a first install, copy the **entire line**. The explicit URL tells Homebrew where to find the formula. Running the install command alone on a new machine would look for the retired tap repository.
-
-```sh
-brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew install char-yb/springkit/springkit
-```
-
-Homebrew verifies the source checksum and builds SpringKit with Rust. The first installation may take a few minutes. Run `springkit` for help or `springkit init` to create a project.
+**Already installed with Homebrew?** [Check your tap before upgrading](#migrate-an-existing-homebrew-installation).
 
 #### Migrate an existing Homebrew installation
 
@@ -89,6 +71,26 @@ springkit init --help
 For subsequent upgrades, run `brew update && brew upgrade char-yb/springkit/springkit`.
 
 To remove SpringKit, run `brew uninstall char-yb/springkit/springkit` followed by `brew untap char-yb/springkit`.
+
+### Cargo
+
+With a current stable [Rust toolchain](https://rust-lang.org/tools/install/), install or update [SpringKit from crates.io](https://crates.io/crates/springkit) without cloning the repository.
+
+```sh
+cargo install springkit
+```
+
+Check the installation with `springkit --version`. Run `springkit` for help or `springkit init` to create a project.
+
+#### Install from source
+
+To build the latest commit from GitHub, run the following command.
+
+```sh
+cargo install --locked --git https://github.com/char-yb/springkit.git springkit
+```
+
+If your Git configuration rewrites GitHub URLs to an SSH alias, prefix the install command with `CARGO_NET_GIT_FETCH_WITH_CLI=true`. Rerun the command to update. If you already have a checkout, run `cargo install --locked --path .` there instead. If the shell cannot find SpringKit, add `export PATH="$HOME/.cargo/bin:$PATH"` to your shell profile for the default Cargo installation. To remove it, run `cargo uninstall springkit`.
 
 ## Commands
 
