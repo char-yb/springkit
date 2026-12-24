@@ -1,0 +1,60 @@
+#!/bin/sh
+# Rendered with the exact release tag and SHA-256 of each native executable.
+install_springkit() (
+    set -eu
+    tag='@TAG@'
+    case "$(uname -s)-$(uname -m)" in
+        Darwin-arm64) platform=macos-arm64; expected='@SHA_MACOS_ARM64@' ;;
+        Darwin-x86_64) platform=macos-x86_64; expected='@SHA_MACOS_X86_64@' ;;
+        Linux-aarch64|Linux-arm64) platform=linux-arm64; expected='@SHA_LINUX_ARM64@' ;;
+        Linux-x86_64) platform=linux-x86_64; expected='@SHA_LINUX_X86_64@' ;;
+        *) echo 'SpringKit requires macOS or Linux on ARM64 or x86-64.' >&2; exit 1 ;;
+    esac
+
+    dir="${HOME:?}/.local/bin"
+    dest="$dir/springkit"
+    mkdir -p "$dir"
+    if [ -L "$dest" ] || { [ -e "$dest" ] && [ ! -f "$dest" ]; }; then
+        echo "Refusing to replace a symlink or non-file at $dest" >&2
+        exit 1
+    fi
+    tmp=$(mktemp -d "$dir/.springkit.XXXXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    trap 'exit 1' HUP INT TERM
+    url="https://github.com/char-yb/springkit/releases/download/$tag/springkit-$platform"
+    curl --proto '=https' --retry 3 -fsSL -o "$tmp/springkit" "$url"
+    if command -v sha256sum >/dev/null 2>&1; then
+        digest=$(sha256sum < "$tmp/springkit")
+    elif command -v shasum >/dev/null 2>&1; then
+        digest=$(shasum -a 256 < "$tmp/springkit")
+    else
+        echo 'Install sha256sum or shasum to verify the download.' >&2
+        exit 1
+    fi
+    if [ "${digest%% *}" != "$expected" ]; then
+        echo 'SpringKit checksum mismatch. Installation stopped.' >&2
+        exit 1
+    fi
+    chmod 755 "$tmp/springkit"
+    mv -f "$tmp/springkit" "$dest"
+    echo "Installed SpringKit $tag at $dest"
+
+    case ":${PATH}:" in
+        *":$dir:"*) echo 'Run springkit init to get started.'; exit 0 ;;
+    esac
+    line='export PATH="$HOME/.local/bin:$PATH"'
+    case "${SHELL:-}" in
+        */zsh) profile="${ZDOTDIR:-$HOME}/.zshrc" ;;
+        */bash) profile="$HOME/.bashrc" ;;
+        *) echo "Add $dir to PATH in your shell settings."; profile='' ;;
+    esac
+    if [ -n "$profile" ]; then
+        if ! grep -Fqx "$line" "$profile" 2>/dev/null; then
+            printf '\n%s\n' "$line" >> "$profile"
+            echo "Added $dir to PATH in $profile."
+        fi
+        echo 'Open a new terminal and run springkit init.'
+    fi
+    echo "To start now, run: \"$dest\" init"
+)
+install_springkit

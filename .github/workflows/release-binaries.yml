@@ -1,0 +1,137 @@
+name: Release native binaries
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable release to backfill (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+  GH_REPO: ${{ github.repository }}
+
+concurrency:
+  group: binaries-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: >-
+      github.repository == 'char-yb/springkit' && github.event.repository.private == false &&
+      ((github.event_name == 'release' && !github.event.release.prerelease) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a published stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$TAG" --json isDraft,isPrerelease | jq -e '(.isDraft or .isPrerelease) | not'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh .github/release/test-install.sh
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+            platform: macos-arm64
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            platform: macos-x86_64
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+            platform: linux-x86_64
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            platform: linux-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      TARGET: ${{ matrix.target }}
+      ASSET: springkit-${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+          rustup target add "$TARGET"
+      - name: Build and test the native executable
+        run: |
+          cargo build --release --locked --target "$TARGET"
+          cp "target/$TARGET/release/springkit" "$ASSET"
+          test "$(./"$ASSET" --version)" = "springkit ${TAG#v}"
+          ./"$ASSET" init --help
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ASSET }}
+          path: ${{ env.ASSET }}
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: springkit-*
+          path: dist
+          merge-multiple: true
+      - name: Pin the installer to the release and verified executables
+        working-directory: dist
+        run: |
+          sed "s/@TAG@/$TAG/g" ../.github/release/install.sh.in > install.sh
+          for platform in macos-arm64 macos-x86_64 linux-arm64 linux-x86_64; do
+            file="springkit-$platform"
+            test -s "$file"
+            sha256sum "$file" >> SHA256SUMS
+            key=${platform^^}
+            sed -i "s/@SHA_${key//-/_}@/$(sha256sum "$file" | cut -d' ' -f1)/g" install.sh
+          done
+          if grep -q '@' install.sh; then exit 1; fi
+          sh -n install.sh
+          sha256sum -c SHA256SUMS
+      - name: Publish the installer last
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$TAG" springkit-* SHA256SUMS --clobber
+          gh release upload "$TAG" install.sh --clobber
+
+  verify:
+    needs: publish
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Install from GitHub Releases with only system tools
+        run: |
+          export HOME="$(mktemp -d)" PATH=/usr/bin:/bin SHELL=/bin/zsh
+          curl --retry 4 --retry-all-errors -fsSL "https://github.com/$GH_REPO/releases/download/$TAG/install.sh" | sh
+          test "$("$HOME/.local/bin/springkit" --version)" = "springkit ${TAG#v}"
+          "$HOME/.local/bin/springkit" init --help
