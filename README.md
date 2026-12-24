@@ -50,6 +50,20 @@ Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#c
 | Set up local databases or Redis only when needed | [Optional Docker services](docs/docker.md) |
 | Run, build or deploy an app locally | [Local operations](docs/operations.md) |
 | Monitor Actuator, follow logs or roll back an image | [Monitoring and recovery](docs/operations.md#monitor-a-local-application) |
+| Reuse settings or share them with a team | [Presets](docs/presets.md) · unreleased |
+| Check tools, local ports and Redis | [Doctor](docs/doctor.md) · unreleased |
+
+## Presets and Doctor (v0.4.0 preview)
+
+[Build the current checkout](docs/existing-projects.md#optional-source-build) to try these optional commands. In `springkit init`, press **S** in Review to save reusable settings. You can also start with an empty preset.
+
+```sh
+springkit preset save my-backend
+springkit doctor --preset my-backend
+springkit init --preset my-backend
+```
+
+Plain `springkit init` keeps its existing defaults. Run `springkit doctor` independently to check your local tools and port 8080.
 
 ## Existing projects
 
