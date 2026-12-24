@@ -216,9 +216,11 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
         Mode::Review => {
             scroll = review(frame, body, app);
             if app.blocker().is_some() {
-                "P Folder   ↑↓ Scroll   Esc Back"
+                "P Folder  S Preset  ↑↓ Scroll  Esc Back"
+            } else if area.width < 55 {
+                "Enter Generate  P Folder  S Preset  Esc"
             } else {
-                "Enter Generate  P Folder  ↑↓ More  Esc"
+                "Enter Generate  P Folder  S Preset  ↑↓ More  Esc"
             }
         }
         Mode::Choose => {
@@ -299,6 +301,8 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
         Mode::Checking | Mode::Generating | Mode::Failed | Mode::Discard | Mode::Choose
     ) {
         Span::default()
+    } else if let Some(text) = &app.preset_notice {
+        text.as_str().fg(GREEN)
     } else if let Some(ref e) = error {
         e.as_str().fg(Color::LightYellow)
     } else if app.mode == Mode::Edit {

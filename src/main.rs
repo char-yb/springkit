@@ -6,6 +6,7 @@ mod docker;
 mod domain;
 mod initializr;
 mod ops;
+mod preset;
 mod project;
 mod runtime;
 mod security;
@@ -33,8 +34,8 @@ fn main() -> anyhow::Result<ExitCode> {
         Command::DepsHelp => println!("{}", cli::DEPS_HELP),
         Command::InitHelp => println!("{}", cli::INIT_HELP),
         Command::Version => println!("springkit {}", env!("CARGO_PKG_VERSION")),
-        Command::Init => {
-            if let Some(dest) = runtime::run()? {
+        Command::Init(name) => {
+            if let Some(dest) = runtime::run(name.as_deref().map(preset::load).transpose()?)? {
                 println!("Created {}", dest.display());
             }
         }

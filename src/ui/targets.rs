@@ -70,6 +70,7 @@ impl Targets {
                 Some("Enter") => Enter,
                 Some("Esc" | "N/Esc") => Esc,
                 Some("Y") => Char('y'),
+                Some("S") => Char('s'),
                 Some("P") => Char('p'),
                 Some("/") => Char('/'),
                 Some("Space") => Char(' '),

@@ -3,7 +3,7 @@ use crate::deps::{Action, Edit};
 use std::ffi::OsString;
 
 pub enum Command {
-    Init,
+    Init(Option<String>),
     Docker(Vec<OsString>),
     Deps(Action),
     DepsHelp,
@@ -20,7 +20,7 @@ impl Command {
             [arg] => match arg.to_str()? {
                 "inspect" => Some(Self::Deps(Action::Inspect)),
                 "deps" => Some(Self::DepsHelp),
-                "init" => Some(Self::Init),
+                "init" => Some(Self::Init(None)),
                 "help" | "--help" | "-h" => Some(Self::Help),
                 "--version" | "-V" => Some(Self::Version),
                 _ => None,
@@ -32,6 +32,9 @@ impl Command {
                 ("help", "init") | ("init", "--help" | "-h") => Some(Self::InitHelp),
                 _ => None,
             },
+            [cmd, flag, name] if cmd == "init" && flag == "--preset" => {
+                Some(Self::Init(Some(name.to_str()?.to_owned())))
+            }
             [cmd, action, value] if cmd == "deps" && (action == "search" || action == "check") => {
                 let value = value.to_str()?.trim();
                 if value.is_empty() || value.starts_with('-') {
@@ -69,6 +72,8 @@ Usage: springkit [command]
 
 Commands:
   init            Create a Spring Boot project interactively
+  preset          Save, edit and share optional project defaults
+  doctor          Check local tools and ports without running a build
   inspect         List direct dependencies in the current directory
   deps            Search, check or edit project dependencies
   docker          Choose local services and preview a Docker Compose file
@@ -90,7 +95,9 @@ Options:
 Get started: springkit init";
 
 pub const INIT_HELP: &str = "\
-Usage: springkit init
+Usage: springkit init [--preset NAME]
+
+Load editable defaults saved with springkit preset save NAME.
 
 Create a Spring Boot project using Spring Initializr.
 Requires an interactive terminal and internet access.
@@ -99,6 +106,7 @@ Requires an interactive terminal and internet access.
   ← →     Move between panes, navigate choices or move the text cursor
   Click   Open fields, toggle dependencies or use footer actions
   Wheel   Move through the pane under the pointer
+  S       Save reusable settings from Review
   P       Choose the parent folder (default: current directory)
   Tab     Switch panes or browse folders in the folder editor
   /       Search dependencies

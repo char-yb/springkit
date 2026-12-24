@@ -2,6 +2,7 @@
 mod actuator;
 mod build;
 mod deploy;
+mod doctor;
 
 use anyhow::{Context, Result, ensure};
 use clap::{Args, CommandFactory, Parser, ValueEnum};
@@ -15,6 +16,11 @@ use std::{
 #[derive(Parser)]
 #[command(name = "springkit", disable_help_subcommand = true)]
 enum Operation {
+    /// Manage personal presets and portable JSON files
+    #[command(subcommand)]
+    Preset(crate::preset::Action),
+    /// Diagnose local tools and loopback ports without running project code
+    Doctor(doctor::Options),
     /// Run bootRun or spring-boot:run in this trusted project
     Run {
         #[arg(long)]
@@ -143,6 +149,8 @@ pub fn dispatch(args: &[OsString]) -> Option<Result<ExitCode>> {
 
 fn execute(op: Operation) -> Result<()> {
     match op {
+        Operation::Preset(action) => crate::preset::run(action),
+        Operation::Doctor(options) => doctor::run(options),
         Operation::Run {
             profile,
             port,

@@ -16,6 +16,7 @@ Usage: springkit docker [SERVICE[:HOST_PORT] ...] [--apply]
 
   springkit docker                         Open the optional service picker
   springkit docker postgres redis          Preview only
+  springkit docker --preset NAME [--apply] Use saved services
   springkit docker postgres:15432 redis --apply
 
 Services: postgres (5432), mysql (3306), redis (6379), mongo (27017)
@@ -89,10 +90,13 @@ fn parse_port(value: &str) -> Result<u16> {
         .context("Choose a host port from 1 to 65535")
 }
 
-fn parse(args: &[OsString]) -> Result<Selection> {
+fn parse(args: &[impl AsRef<std::ffi::OsStr>]) -> Result<Selection> {
     let mut selected = [None; SERVICES.len()];
     for arg in args {
-        let spec = arg.to_str().context("Expected SERVICE[:HOST_PORT]")?;
+        let spec = arg
+            .as_ref()
+            .to_str()
+            .context("Expected SERVICE[:HOST_PORT]")?;
         let (name, port) = match spec.split_once(':') {
             Some((name, value)) => (name, Some(parse_port(value)?)),
             None => (spec, None),
@@ -102,9 +106,18 @@ fn parse(args: &[OsString]) -> Result<Selection> {
             .position(|s| s.name == name)
             .context("Unknown service or option. Run springkit docker --help")?;
         ensure!(selected[index].is_none(), "Duplicate service: {name}");
-        selected[index] = Some(port.unwrap_or(SERVICES[index].port));
+        let host = port.unwrap_or(SERVICES[index].port);
+        ensure!(
+            !selected.contains(&Some(host)),
+            "Port {host} selected twice"
+        );
+        selected[index] = Some(host);
     }
     Ok(selected)
+}
+
+pub fn preset_ports(services: &[String]) -> Result<Vec<u16>> {
+    Ok(parse(services)?.into_iter().flatten().collect())
 }
 
 fn compose(selected: &Selection) -> Result<String> {
@@ -204,7 +217,18 @@ pub fn run(args: &[OsString]) -> Result<()> {
         if let Some(name) = existing {
             eprintln!("Found {name}. Keeping {FILE} separate. Check for overlapping services.");
         }
-        let selected = parse(&args[..args.len() - usize::from(apply)])?;
+        let specs = &args[..args.len() - usize::from(apply)];
+        let selected = match specs {
+            [flag, name] if flag == "--preset" => {
+                let preset = crate::preset::load(name.to_str().context("Invalid preset name")?)?;
+                ensure!(
+                    !preset.docker.is_empty(),
+                    "No Docker services in this preset"
+                );
+                parse(&preset.docker)?
+            }
+            _ => parse(specs)?,
+        };
         let yaml = compose(&selected)?;
         print!("{yaml}");
         if !apply {

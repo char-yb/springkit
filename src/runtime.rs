@@ -15,11 +15,14 @@ mod folder;
 mod tasks;
 use tasks::{Tasks, completed, spawn};
 
-pub fn run() -> Result<Option<PathBuf>> {
+pub fn run(preset: Option<crate::preset::Preset>) -> Result<Option<PathBuf>> {
     let (_session, mut screen) = Session::enter()?;
-    let Some((api, draft, catalog)) = load(&mut screen)? else {
+    let Some((api, mut draft, catalog)) = load(&mut screen)? else {
         return Ok(None);
     };
+    if let Some(preset) = &preset {
+        preset.populate(&mut draft)?;
+    }
     let mut app = App::new(draft);
     let mut tasks = Tasks::new(catalog);
     tasks.fetch(&app, &api);
@@ -44,6 +47,14 @@ pub fn run() -> Result<Option<PathBuf>> {
                         .map(|e| e.to_string());
                 }
                 match effect {
+                    Effect::SavePreset => {
+                        let services = preset
+                            .as_ref()
+                            .map(|p| p.docker.clone())
+                            .unwrap_or_default();
+                        app.preset_notice =
+                            crate::preset::capture(&mut screen, &app.draft, services)?;
+                    }
                     Effect::PickFolder => {
                         match folder::pick() {
                             Ok(Some(path)) => app.set_folder_input(path),

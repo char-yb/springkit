@@ -49,6 +49,7 @@ pub enum Effect {
     None,
     Fetch,
     PickFolder,
+    SavePreset,
     ApplyFolder,
     Generate,
     Publish,
@@ -75,6 +76,7 @@ pub struct App {
     pub folder_error: Option<String>,
     pub destination_error: Option<String>,
     pub scroll: usize,
+    pub preset_notice: Option<String>,
     initial: Form,
 }
 
@@ -101,6 +103,7 @@ impl App {
             folder_error: None,
             destination_error: None,
             scroll: 0,
+            preset_notice: None,
         }
     }
 
@@ -186,6 +189,10 @@ impl App {
     }
 
     pub fn key(&mut self, k: Key) -> Effect {
+        self.preset_notice = None;
+        if self.mode == Mode::Review && matches!(k, Char('s' | 'S')) {
+            return Effect::SavePreset;
+        }
         if matches!(self.mode, Mode::Browse | Mode::Review) && matches!(k, Char('p' | 'P')) {
             self.mode = Mode::Folder {
                 from_review: self.mode == Mode::Review,
