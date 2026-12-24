@@ -2,7 +2,7 @@
 
 # Find a starter for your Spring Boot version
 
-[Build this checkout](existing-projects.md#build-this-checkout) and enter the application module. The commands below require internet access and an Initializr-style build. They are not in v0.1.6.
+[Install SpringKit](installation.md) v0.2.0 or later and [enter the application module](existing-projects.md#choose-the-module). The commands below require internet access and an Initializr-style build.
 
 ## Find and check a dependency
 

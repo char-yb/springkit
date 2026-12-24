@@ -41,12 +41,12 @@ Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#c
 | --- | --- |
 | Install, update or uninstall SpringKit | [Installation](docs/installation.md) |
 | Create a Kotlin or Java service and review warnings | [Project walkthrough](docs/init.md) |
-| Inspect an existing build or preview a dependency edit | [Existing projects](docs/existing-projects.md) · source build |
-| Find a starter and check Spring Boot compatibility | [Dependency search and checks](docs/dependency-checks.md) · source build |
+| Inspect an existing build or preview a dependency edit | [Existing projects](docs/existing-projects.md) |
+| Find a starter and check Spring Boot compatibility | [Dependency search and checks](docs/dependency-checks.md) |
 
 ## Existing projects
 
-> **Unreleased.** The installed v0.1.6 CLI supports project generation. To try the commands below, [build this checkout](docs/existing-projects.md#build-this-checkout).
+These commands require SpringKit v0.2.0 or later. Check with `springkit --version` and [update your installation](docs/installation.md) if needed.
 
 From a module containing `pom.xml`, `build.gradle` or `build.gradle.kts`, try the following read-only workflow.
 

@@ -2,9 +2,9 @@
 
 # Inspect and edit an existing project
 
-These commands are available in this checkout. They are not in v0.1.6.
+[Install SpringKit](installation.md) v0.2.0 or later. If you already have it, skip to [Choose the module](#choose-the-module).
 
-## Build this checkout
+## Optional source build
 
 From the SpringKit repository root, use a stable Rust toolchain. This puts the local executable first for the current shell only.
 
@@ -13,6 +13,8 @@ cargo build --locked
 export PATH="$PWD/target/debug:$PATH"
 springkit deps --help
 ```
+
+## Choose the module
 
 Change to your Spring project directory. For a multi-module build, enter the module that owns the dependency. SpringKit reads exactly one regular file named `pom.xml`, `build.gradle` or `build.gradle.kts` in the current directory. It rejects symlinks, multiple build files and files larger than 4 MiB.
 
