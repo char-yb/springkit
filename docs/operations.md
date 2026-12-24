@@ -70,11 +70,13 @@ springkit status --port 8081
 springkit monitor --port 8081
 ```
 
+![The monitor shows order-api reporting UP, along with CPU usage, JVM memory and HTTP request metrics.](screenshots/monitor.png)
+
 These commands can observe any local Spring Boot app exposing Actuator over HTTP on `127.0.0.1`. The default port is 8080. Use `--path /manage` for a custom base path. No redirects or HTTP proxies are used. SpringKit does not add Actuator, change authentication or expose endpoints for you.
 
 - `health` supplies overall status and available components such as database and Redis. A readable DOWN response is displayed as DOWN. The command exit code indicates whether a report could be read.
 - `info` supplies build name and version when present. [Actuator metrics](https://docs.spring.io/spring-boot/reference/actuator/metrics.html) supply process uptime, CPU, JVM memory used, request count and cumulative mean latency. A dash indicates unavailable data.
-- `monitor` waits two seconds between samples and estimates requests per second from counter differences. Requests to Actuator itself may be included. Use ↑ / ↓ to scroll and Q or Esc to leave. If health is unavailable, check the local port, base path and access policy.
+- `monitor` waits two seconds between samples and estimates requests per second from counter differences. Requests to Actuator itself may be included. Use the arrow keys or mouse wheel to scroll. Press Q or Esc, or click **Quit** at the bottom to leave. If health is unavailable, check the local port, base path and access policy.
 
 ## Read logs and recover a previous deployment
 

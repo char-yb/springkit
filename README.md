@@ -31,7 +31,11 @@ springkit init
 
 Press **/** to search, **Space** to select a dependency and **Enter** in the dependency pane to review. **P** changes the destination. SpringKit saves to `./<artifactId>` by default and never overwrites an existing project.
 
-![SpringKit project settings and searchable dependencies](docs/screenshots/project.png)
+In the [source build](docs/existing-projects.md#optional-source-build) after v0.2.0, use **← / →** to switch panes and **↑ / ↓** to move between rows. You can also click fields, dependencies and footer actions, or scroll with the mouse wheel.
+
+Selected dependencies show `[v]`. In this [Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
+
+![SpringKit shows two selected dependencies for order-api and one match for Spring Data JPA](docs/screenshots/dependencies.png)
 
 Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#cargo) or a [release binary](https://github.com/char-yb/springkit/releases/latest)? Choose one installation method to avoid conflicting copies.
 
@@ -64,12 +68,16 @@ The last command previews one starter declaration. Only `--apply` writes changes
 
 ## Optional Docker services (unreleased)
 
-Skip this step if you already have a development environment. The source build includes a separate picker with every service initially off. Project generation stays unchanged.
+Docker services and local operations require a [build from source](docs/existing-projects.md#optional-source-build) after v0.2.0.
+
+Skip this step if you already have a development environment. The picker starts with every service off and opens only when you run `springkit docker` without arguments.
 
 ```sh
 springkit docker                         # Choose services and ports interactively
 springkit docker postgres:15432 redis    # Or preview a specific combination
 ```
+
+![Docker picker with PostgreSQL on port 15432 and Redis on port 6379 selected](docs/screenshots/docker.png)
 
 [Save the Compose file and connect Spring Boot](docs/docker.md). The `docker` generator leaves containers, application settings and existing Compose files untouched.
 
@@ -83,7 +91,11 @@ springkit build --image demo:v1 --dry-run
 springkit deploy --image demo:v1
 ```
 
-[Run and build, generate a Dockerfile or workflow, and deploy locally](docs/operations.md). For an already running application with Actuator, try `springkit status` or `springkit monitor`. Use `springkit help <command>` for options.
+[Run and build, generate a Dockerfile or workflow, and deploy locally](docs/operations.md). Use `springkit help <command>` for options.
+
+For a running application with Actuator on port 8081, run `springkit monitor --port 8081` to [watch health and request metrics](docs/operations.md#monitor-a-local-application).
+
+![SpringKit monitoring order-api on port 8081 with health UP, JVM memory, latency and throughput](docs/screenshots/monitor.png)
 
 ## Network and privacy
 

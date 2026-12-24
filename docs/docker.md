@@ -6,18 +6,20 @@
 
 Skip this command if your team already supplies a database, a Compose stack or Testcontainers. `springkit init` has no new setup step. SpringKit needs neither Docker nor internet access to generate the file. Starting services later requires a running Docker engine and Docker Compose with `--wait` support.
 
-## Pick services with the keyboard
+## Pick services interactively
 
-Run `springkit docker` in a terminal. Nothing is selected initially.
+Run `springkit docker` in a terminal. Nothing is selected initially. Click a service to toggle it or its port to edit it. Click the actions below the list to preview, save or go back. The mouse wheel moves through services and scrolls the preview.
 
 | Key | Action |
 | --- | --- |
 | ↑ / ↓ | Move between services |
 | Space | Select or deselect the highlighted service |
-| P | Type a host port, then press Enter to select it |
+| P or → | Type a host port, then press Enter to select it |
 | Enter | Preview the full Compose file. Use ↑ / ↓ to scroll |
 | Y in preview | Save `compose.springkit.yaml` in the current directory |
 | Esc | Leave the port editor or preview, then cancel from the list |
+
+![PostgreSQL and Redis selected with host ports 15432 and 6379. MySQL and MongoDB remain off.](screenshots/docker.png)
 
 ## Or use one command
 
