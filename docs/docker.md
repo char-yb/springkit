@@ -27,7 +27,7 @@ For PostgreSQL on host port 15432 and Redis on its usual port, preview the YAML 
 springkit docker postgres:15432 redis
 ```
 
-Append `--apply` to save. No containers start until you run Compose or launch a configured Spring Boot application.
+Append `--apply` to save. The generator does not start containers. Run Compose yourself, use [local deployment](operations.md#use-a-compose-file), or launch an application configured to manage Compose.
 
 ```sh
 springkit docker postgres:15432 redis --apply

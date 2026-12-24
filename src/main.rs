@@ -5,6 +5,7 @@ mod deps;
 mod docker;
 mod domain;
 mod initializr;
+mod ops;
 mod project;
 mod runtime;
 mod security;
@@ -19,6 +20,9 @@ use std::process::ExitCode;
 fn main() -> anyhow::Result<ExitCode> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let Some(command) = Command::parse(&args) else {
+        if let Some(result) = ops::dispatch(&args) {
+            return result;
+        }
         eprintln!("Invalid command or arguments. Run springkit --help for usage.");
         return Ok(ExitCode::from(2));
     };

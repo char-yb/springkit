@@ -44,6 +44,8 @@ Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#c
 | Inspect an existing build or preview a dependency edit | [Existing projects](docs/existing-projects.md) |
 | Find a starter and check Spring Boot compatibility | [Dependency search and checks](docs/dependency-checks.md) |
 | Set up local databases or Redis only when needed | [Optional Docker services](docs/docker.md) · unreleased |
+| Run, build or deploy an app locally | [Local operations](docs/operations.md) · unreleased |
+| Monitor Actuator, follow logs or roll back an image | [Monitoring and recovery](docs/operations.md#monitor-a-local-application) · unreleased |
 
 ## Existing projects
 
@@ -69,13 +71,26 @@ springkit docker                         # Choose services and ports interactive
 springkit docker postgres:15432 redis    # Or preview a specific combination
 ```
 
-[Save the Compose file and connect Spring Boot](docs/docker.md). SpringKit never starts Docker, edits your application settings or replaces an existing Compose file.
+[Save the Compose file and connect Spring Boot](docs/docker.md). The `docker` generator leaves containers, application settings and existing Compose files untouched.
+
+## Local operations (unreleased)
+
+From a trusted Spring Boot module, preview a build and a local deployment. Each command works independently.
+
+```sh
+springkit run --profile local --dry-run
+springkit build --image demo:v1 --dry-run
+springkit deploy --image demo:v1
+```
+
+[Run and build, generate a Dockerfile or workflow, and deploy locally](docs/operations.md). For an already running application with Actuator, try `springkit status` or `springkit monitor`. Use `springkit help <command>` for options.
 
 ## Network and privacy
 
 - `init` uses Initializr and external metadata services. [See what gets sent and how advisory checks work](docs/init.md#release-and-advisory-checks).
 - `inspect` and edits by Maven coordinate work offline. Search, checks and additions by ID send the Boot version to Initializr. Search terms and build files stay local.
-- SpringKit never executes Maven, Gradle or project scripts. Verify the resulting build with your own tests.
+- `init`, `inspect` and `deps` never run your build. `run` and `build` execute project code unless you pass `--dry-run`. Use only trusted wrappers, Dockerfiles and Compose files.
+- `status` and `monitor` read Actuator over IPv4 loopback. Docker operations require a local Unix socket. SpringKit has no remote deployment or Kubernetes integration.
 
 ## Development
 

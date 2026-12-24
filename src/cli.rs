@@ -72,6 +72,15 @@ Commands:
   inspect         List direct dependencies in the current directory
   deps            Search, check or edit project dependencies
   docker          Choose local services and preview a Docker Compose file
+  run             Run a local Spring Boot application
+  build           Build a JAR or container image
+  generate        Preview a Dockerfile or manual GitHub Actions workflow
+  deploy          Preview or apply a local Docker or Compose deployment
+  status          Read local Spring Boot Actuator health and metrics
+  monitor         Watch local Actuator metrics in the terminal
+  logs            Read or follow local container logs
+  history         List retained local application containers
+  rollback        Preview or restore a previous local container
   help [command]  Show this guide or help for a command
 
 Options:

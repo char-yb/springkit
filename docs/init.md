@@ -73,7 +73,7 @@ On success the terminal returns to your shell and prints the created path.
 Created ./order-api
 ```
 
-With the example above, run `cd "$HOME/projects/order-api"` to inspect `build.gradle.kts`, `gradlew` and `src/main/kotlin/dev/example/orderapi/`. SpringKit never runs the wrapper, installs project dependencies or launches the application.
+With the example above, run `cd "$HOME/projects/order-api"` to inspect `build.gradle.kts`, `gradlew` and `src/main/kotlin/dev/example/orderapi/`. The `init` command never runs the wrapper, installs project dependencies or launches the application.
 
 ## Release and advisory checks
 
