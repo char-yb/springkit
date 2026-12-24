@@ -1,0 +1,94 @@
+[SpringKit](../README.md) / Project generation
+
+# Create your first project
+
+Open an interactive terminal with internet access. The current directory is the default parent folder. Press **P** in Project or Review to change it.
+
+```sh
+mkdir -p "$HOME/projects"
+cd "$HOME/projects"
+springkit init
+```
+
+This walkthrough creates a Kotlin service called `order-api` with Gradle Kotlin DSL, Spring Web and Spring Data JPA. The examples show a 96 × 22 terminal. Available versions, defaults and advisories change over time.
+
+### 1. Configure the project
+
+![SpringKit starts with the Build field highlighted in Project and the dependency catalog on the right.](screenshots/project.png)
+
+Use **↑ / ↓** to move between fields. Press **← / →** to cycle through choices or **Enter** to open the list. In a text field, press **Enter**, **Ctrl+U** to clear the old value, then type and press **Enter** again. **Esc** discards an edit.
+
+| Field | Choose or enter |
+| --- | --- |
+| Build | Gradle - Kotlin |
+| Language | Kotlin |
+| Group | `dev.example` |
+| Artifact | `order-api` |
+
+Build and language are independent. For a Java project with Maven, select **Maven** and **Java** instead. Name follows Artifact and Package becomes `dev.example.orderapi`. Edit either to override it. Press **R** on that field to restore automatic updates.
+
+At 88 columns or more, both panes are visible. In a narrower terminal, press **Tab** or **Shift+Tab** to switch panes. The minimum size is 40 × 12.
+
+#### Choose where to save
+
+Press **P** in either pane or in Review. Type an existing parent folder or press **Tab** to open the macOS folder picker or a Linux desktop dialog (Zenity or KDialog). If a dialog is unavailable, enter the path directly. Relative paths start in the directory where you launched SpringKit. You can also use an absolute path or `~/projects`. Enter spaces without shell quotes.
+
+```text
+Parent folder
+~/projects▏
+
+Project destination
+~/projects/order-api
+
+Tab Browse   Enter Apply   Esc Cancel
+```
+
+Choosing a folder fills the input. Check the preview and press **Enter** to apply it or **Esc** to keep the previous location. **Ctrl+U** clears the field to use the current directory. SpringKit appends the Artifact name automatically. The parent path stays local. If the destination already exists, change the parent or Artifact before generating.
+
+### 2. Select dependencies
+
+Press **/** and type `spring web`. Press **Enter** to focus the results, then **Space** on Spring Web. Repeat with `spring data jpa`. Search matches names, IDs and categories locally.
+
+![Spring Data JPA is checked. The header shows two selections even though the filter only shows one result.](screenshots/dependencies.png)
+
+The header shows **2 selected** because Spring Web stays selected across searches. Press **Space** again to remove a selection or **Esc** to clear the filter. You can also continue with no dependencies.
+
+### 3. Review the request
+
+Press **Enter** in Dependencies to review every field, both dependency IDs and the destination. Scroll with **↑ / ↓**. Press **Esc** to edit or **Enter** to request the archive and start the checks.
+
+![Review lists the destination ./order-api, Kotlin, Gradle Kotlin DSL and the selected data-jpa and web IDs.](screenshots/review.png)
+
+### 4. Decide whether to save
+
+SpringKit checks the staged project's dependency metadata before creating the destination. An advisory can come from a build plugin. A partial graph means some transitive versions remain unverified.
+
+![Dependency warnings show a Commons Lang advisory, incomplete coverage and the default No decision.](screenshots/consent.png)
+
+**The default is No.** Scroll through the report. If you are unsure, press **N** or **Esc** to discard the staged copy and return to review. Press **Esc** again to change settings. Only **Y** accepts the displayed risks and saves this project. **Enter** never accepts a warning.
+
+On success the terminal returns to your shell and prints the created path.
+
+```text
+Created ./order-api
+```
+
+With the example above, run `cd "$HOME/projects/order-api"` to inspect `build.gradle.kts`, `gradlew` and `src/main/kotlin/dev/example/orderapi/`. SpringKit never runs the wrapper, installs project dependencies or launches the application.
+
+## Release and advisory checks
+
+- Java choices are limited to [Oracle-designated LTS releases](https://www.oracle.com/java/technologies/java-se-support-roadmap.html) offered by Initializr. The current list is 8, 11, 17, 21 and 25. SpringKit keeps an eligible default, otherwise it prefers the highest offered LTS release. An absent default requires an explicit choice. With no recognized Java LTS option, generation is blocked.
+- At startup SpringKit fetches the public [endoflife.date catalog](https://endoflife.date/docs/api/v1/). When it identifies a maintained LTS line among the offered Spring Boot releases, choices are restricted to that line or other eligible LTS lines. A stable release or [extended commercial support](https://spring.io/support-policy/) alone does not establish LTS.
+- Initializr controls library versions through the build and dependency management. SpringKit reads the generated Maven or Gradle declarations and uses the Boot BOM for recognized managed versions. It leaves those constraints intact. The report distinguishes LTS, end of life, no LTS designation and unknown status. When no LTS choice is exposed, you can cancel or accept an exception for this project only.
+- Package coordinates and versions are sent to Maven Central, [deps.dev](https://docs.deps.dev/api/v3/) and [OSV](https://osv.dev/) for version and advisory lookup. These checks do not send project names, descriptions or source files. Results include advisory IDs and CVE aliases when available. Missing versions, service failures and partial coverage require explicit approval.
+- The report covers recognized declarations and candidate transitive versions. It cannot reproduce every Maven or Gradle resolution rule without running the build. SpringKit queries up to 32 root graphs and checks up to 2,000 package versions. For missing graphs it follows explicit compile and runtime dependencies across publishers, including build plugin dependencies. The fallback starts up to 96 POM requests, with six in flight at most, and stops scheduling new batches after 20 seconds. It reports incomplete coverage when graphs are unavailable. Maven inheritance, exclusions, conflict resolution and Gradle variants can change the actual versions. An empty advisory result only covers the versions queried.
+
+Esc cancels generation before publication. At the top level Esc asks before discarding changes. Ctrl+C exits from any screen.
+
+## Network and output
+
+SpringKit loads metadata at startup and checks dependencies when a Boot version is selected. Search and navigation work locally. Incompatible selections move to the top with a `[!]` marker. Remove them with Space or choose a compatible Boot version. If loading fails, press R to retry.
+
+Confirmation sends an encoded form to Spring Initializr. A failed generation keeps the draft available for retry or editing. The archive is limited to 32 MiB, 128 MiB expanded and 4,096 entries. SpringKit checks paths, file types and the root build file in a private temporary directory. It publishes the directory without overwriting an existing file, folder or symlink.
+
+Next: [Inspect and edit the generated build](existing-projects.md).
