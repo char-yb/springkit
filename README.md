@@ -39,7 +39,7 @@ Click **Review** or press **Ctrl+R** from either pane. In Review, click **Genera
 
 In v0.3.0 and later, use **← / →** to switch panes and **↑ / ↓** to move between rows. You can also click fields, dependencies and footer actions, or scroll with the mouse wheel.
 
-Selected dependencies show `[v]`. In this [v0.4.4 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
+Selected dependencies show `[v]`. In this [v0.4.5 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
 
 ![SpringKit shows two selected dependencies for order-api and one match for Spring Data JPA](docs/screenshots/dependencies.svg)
 
