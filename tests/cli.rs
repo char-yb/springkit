@@ -50,3 +50,42 @@ fn reject_invalid_commands_and_noninteractive_init() {
     assert_eq!(init.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&init.stderr).contains("interactive terminal"));
 }
+
+#[test]
+fn typos_suggest_a_correction_without_running_it() {
+    for (args, expected) in [
+        (&["--vrsion"][..], "--version"),
+        (&["inti"], "init"),
+        (&["help", "monitr"], "monitor"),
+        (&["doctro"], "doctor"),
+        (&["deps", "serach", "web"], "search"),
+        (&["deps", "add", "web", "--aply"], "--apply"),
+        (&["init", "--presett", "demo"], "--preset"),
+        (&["docker", "postgers:15432"], "postgres:15432"),
+        (&["docker", "--preset", "demo", "--aply"], "--apply"),
+        (&["docker", "redis", "--aply"], "--apply"),
+        (&["preset", "lsit"], "list"),
+        (&["run", "--profle", "dev"], "--profile"),
+        (&["generate", "dockerfil"], "dockerfile"),
+    ] {
+        let out = run(args);
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert!(!out.status.success() && out.stdout.is_empty(), "{args:?}");
+        assert!(
+            error.contains(&format!("'{expected}'")),
+            "{args:?}: {error}"
+        );
+    }
+}
+
+#[test]
+fn unrelated_input_and_valid_tokens_get_no_correction() {
+    for args in [
+        &["unknown"][..],
+        &["init", "extra"],
+        &["deps", "search"],
+        &["init", "--preset"],
+    ] {
+        assert!(!String::from_utf8_lossy(&run(args).stderr).contains("Did you mean"));
+    }
+}

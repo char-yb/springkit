@@ -120,6 +120,10 @@ fn port() -> clap::builder::RangedI64ValueParser<u16> {
     clap::value_parser!(u16).range(1..)
 }
 
+pub fn command() -> clap::Command {
+    Operation::command()
+}
+
 pub fn dispatch(args: &[OsString]) -> Option<Result<ExitCode>> {
     if matches!(args,[name] if name=="deploy")
         && io::stdin().is_terminal()
@@ -132,7 +136,7 @@ pub fn dispatch(args: &[OsString]) -> Option<Result<ExitCode>> {
         args.remove(0);
         args.push("--help".into());
     }
-    Operation::command().find_subcommand(args.first()?.to_str()?)?;
+    command().find_subcommand(args.first()?.to_str()?)?;
     let op =
         match Operation::try_parse_from(std::iter::once(OsString::from("springkit")).chain(args)) {
             Ok(op) => op,

@@ -65,6 +65,47 @@ impl Command {
     }
 }
 
+pub fn closest<'a>(input: &str, choices: impl IntoIterator<Item = &'a str>) -> Option<&'a str> {
+    let mut best = None;
+    let mut limit = if input.len() <= 4 { 1 } else { 2 };
+    for choice in choices {
+        if input.len().abs_diff(choice.len()) > limit {
+            continue;
+        }
+        let distance = strsim::osa_distance(input, choice);
+        if distance == 0 {
+            return None;
+        }
+        if distance <= limit {
+            best = Some(choice);
+            limit = distance - 1;
+        }
+    }
+    best
+}
+
+pub fn suggestion(args: &[OsString]) -> Option<String> {
+    let token = |i: usize| args.get(i)?.to_str();
+    let first = token(0)?;
+    let choice = match first {
+        "init" => closest(token(1)?, ["--preset", "--help", "-h"]),
+        "deps" => match token(1)? {
+            "add" | "remove" => closest(token(3)?, ["--apply"]),
+            action => closest(action, ["search", "check", "add", "remove", "--help", "-h"]),
+        },
+        flag if flag.starts_with('-') => closest(flag, ["--version", "--help", "-V", "-h"]),
+        _ => {
+            let name = if first == "help" { token(1)? } else { first };
+            let ops = crate::ops::command();
+            let names = ["init", "inspect", "deps", "docker", "help"]
+                .into_iter()
+                .chain(ops.get_subcommands().map(clap::Command::get_name));
+            return closest(name, names).map(str::to_owned);
+        }
+    };
+    choice.map(str::to_owned)
+}
+
 pub const GUIDE: &str = "\
 SpringKit — Spring development tools
 

@@ -104,7 +104,20 @@ fn parse(args: &[impl AsRef<std::ffi::OsStr>]) -> Result<Selection> {
         let index = SERVICES
             .iter()
             .position(|s| s.name == name)
-            .context("Unknown service or option. Run springkit docker --help")?;
+            .with_context(|| {
+                let suggestion = if name.starts_with('-') {
+                    crate::cli::closest(name, ["--apply", "--preset", "--help", "-h"])
+                } else {
+                    crate::cli::closest(name, SERVICES.iter().map(|s| s.name))
+                };
+                match suggestion {
+                    Some(hint) => format!(
+                        "Unknown service or option. Did you mean '{hint}{}'?",
+                        &spec[name.len()..]
+                    ),
+                    None => "Unknown service or option. Run springkit docker --help".to_owned(),
+                }
+            })?;
         ensure!(selected[index].is_none(), "Duplicate service: {name}");
         let host = port.unwrap_or(SERVICES[index].port);
         ensure!(
@@ -219,6 +232,15 @@ pub fn run(args: &[OsString]) -> Result<()> {
         }
         let specs = &args[..args.len() - usize::from(apply)];
         let selected = match specs {
+            [flag, _, extra, ..] if flag == "--preset" => {
+                if let Some(hint) = extra
+                    .to_str()
+                    .and_then(|arg| crate::cli::closest(arg, ["--apply"]))
+                {
+                    anyhow::bail!("Unexpected argument after preset. Did you mean '{hint}'?");
+                }
+                anyhow::bail!("Unexpected argument after preset. Run springkit docker --help");
+            }
             [flag, name] if flag == "--preset" => {
                 let preset = crate::preset::load(name.to_str().context("Invalid preset name")?)?;
                 ensure!(

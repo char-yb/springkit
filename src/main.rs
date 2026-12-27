@@ -25,6 +25,9 @@ fn main() -> anyhow::Result<ExitCode> {
             return result;
         }
         eprintln!("Invalid command or arguments. Run springkit --help for usage.");
+        if let Some(candidate) = cli::suggestion(&args) {
+            eprintln!("Did you mean '{candidate}'?");
+        }
         return Ok(ExitCode::from(2));
     };
     match command {
