@@ -44,7 +44,6 @@ impl App {
     }
 
     pub(super) fn dependency_key(&mut self, k: super::Key) {
-        use super::Mode;
         use crate::app::Key::*;
         let rows = self.results();
         match k {
@@ -56,10 +55,6 @@ impl App {
                     self.draft.selected.insert(id.clone());
                 }
                 self.hit = self.hit.min(self.results().len().saturating_sub(1));
-            }
-            Enter => {
-                self.scroll = 0;
-                self.mode = Mode::Review;
             }
             _ => {}
         }

@@ -105,5 +105,7 @@
 <text x="460" y="475" fill="#607384" textLength="520" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────╯</text>
 <text x="20" y="495" fill="#c7d2db" textLength="380" lengthAdjust="spacingAndGlyphs">Tab&#160;Dependencies&#160;&#160;&#160;/&#160;Search&#160;&#160;&#160;Esc&#160;Quit</text>
 <text x="20" y="535" fill="#7be5f5" textLength="630" lengthAdjust="spacingAndGlyphs" font-weight="bold">↑↓&#160;Move&#160;&#160;Enter&#160;Edit&#160;&#160;P&#160;Folder&#160;&#160;→&#160;Dependencies&#160;&#160;/&#160;Find&#160;&#160;Esc&#160;Quit</text>
+<rect x="830" y="520" width="150" height="20" fill="#7be5f5"/>
+<text x="830" y="535" fill="#101418" textLength="150" lengthAdjust="spacingAndGlyphs" font-weight="bold">&#160;Ctrl+R&#160;Review&#160;</text>
 </g>
 </svg>

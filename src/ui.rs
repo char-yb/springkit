@@ -132,6 +132,37 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
     if matches!(app.mode, Mode::Choose | Mode::Review | Mode::Consent) {
         targets.wheel(body, Up, Down);
     }
+    // Keep Generate away from the Review click target to avoid double-click generation.
+    let help = match app.mode {
+        Mode::Browse | Mode::Edit | Mode::Choose | Mode::Search | Mode::Folder { .. } => {
+            let label = " Ctrl+R Review ";
+            let [hints, button] = Layout::horizontal([
+                Constraint::Fill(1),
+                Constraint::Length(label.width() as u16),
+            ])
+            .areas(help);
+            line(frame, button, 0, label.black().bg(ACCENT).bold());
+            targets.add(button, Review);
+            hints
+        }
+        Mode::Review => {
+            let label = " Enter/G Generate ";
+            let [button, hints] = Layout::horizontal([
+                Constraint::Length(label.width() as u16),
+                Constraint::Fill(1),
+            ])
+            .areas(help);
+            let color = if app.blocker().is_none() {
+                targets.add(button, Enter);
+                GREEN
+            } else {
+                Color::DarkGray
+            };
+            line(frame, button, 0, label.black().bg(color).bold());
+            hints
+        }
+        _ => help,
+    };
     let hint = match app.mode {
         Mode::Folder { .. } => {
             let block = panel("Parent folder".into(), true);
@@ -167,7 +198,11 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
                 Paragraph::new(text).wrap(Wrap { trim: false }),
                 Rect::new(inner.x, inner.y + 3, inner.width, rows),
             );
-            "Tab Browse   Enter Apply   Esc Cancel"
+            if help.width < 38 {
+                "Tab Pick  Enter  Esc"
+            } else {
+                "Tab Browse   Enter Apply   Esc Cancel"
+            }
         }
         Mode::Consent => {
             scroll = review(frame, body, app);
@@ -215,12 +250,10 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
         }
         Mode::Review => {
             scroll = review(frame, body, app);
-            if app.blocker().is_some() {
-                "P Folder  S Preset  ↑↓ Scroll  Esc Back"
-            } else if area.width < 55 {
-                "Enter Generate  P Folder  S Preset  Esc"
+            if help.width < 41 {
+                "  P Dir  S Preset  Esc"
             } else {
-                "Enter Generate  P Folder  S Preset  ↑↓ More  Esc"
+                "  P Folder  S Preset  ↑↓ Scroll  Esc Back"
             }
         }
         Mode::Choose => {
@@ -240,20 +273,24 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
                     Rect::new(inner.x, inner.y + (i - start) as u16, inner.width, 1),
                     Choice(i),
                 );
+                let marker = if v.id == field.value { "●" } else { " " };
+                let mut label = format!(" {marker} {}", v.name);
+                if !v.name.eq_ignore_ascii_case(&v.id) {
+                    label.push_str("   ");
+                    label.push_str(&v.id);
+                }
                 line(
                     frame,
                     inner,
                     (i - start) as u16,
-                    format!(
-                        " {} {}   {}",
-                        if v.id == field.value { "●" } else { " " },
-                        v.name,
-                        v.id
-                    )
-                    .set_style(focus(i == app.choice)),
+                    label.set_style(focus(i == app.choice)),
                 );
             }
-            "↑↓ Move   Enter Apply   Esc Cancel"
+            if help.width < 35 {
+                "↑↓ Move  Enter  Esc"
+            } else {
+                "↑↓ Move   Enter Apply   Esc Cancel"
+            }
         }
         _ => {
             if body.width >= 88 {
@@ -268,13 +305,24 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
                 project(frame, body, app, targets);
             }
             match app.mode {
+                Mode::Edit if app.draft.fields[app.row].key == Setting::PackageName => {
+                    if help.width < 36 {
+                        "Enter Next  Esc Cancel"
+                    } else {
+                        "Enter → Dependencies   Esc Cancel"
+                    }
+                }
+                Mode::Edit if help.width < 35 => "Enter Apply  Esc Cancel",
                 Mode::Edit => "←→ Move   Enter Apply   Esc Cancel",
+                Mode::Search if help.width < 31 => "Enter Results  Esc Clear",
                 Mode::Search => "Enter Show results   Esc Clear",
-                _ if app.dependencies_focused && area.width >= 72 => {
+                _ if app.dependencies_focused && help.width >= 61 => {
                     "Space Pick  / Find  Enter Review  ← Project  Esc Clear / Exit"
                 }
+                _ if app.dependencies_focused && help.width < 41 => "Space Pick  / Find  ←",
                 _ if app.dependencies_focused => "Space Pick  / Find  Enter Review  ← Back",
-                _ if area.width < 72 => "Enter Edit  P Folder  → Next  Esc Quit",
+                _ if help.width < 39 => "Enter Edit  → Next  Esc",
+                _ if help.width < 65 => "Enter Edit  P Folder  → Next  Esc Quit",
                 _ => "↑↓ Move  Enter Edit  P Folder  → Dependencies  / Find  Esc Quit",
             }
         }

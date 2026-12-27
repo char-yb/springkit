@@ -63,7 +63,12 @@ pub fn run(preset: Option<crate::preset::Preset>) -> Result<Option<PathBuf>> {
                         }
                         screen.clear()?;
                     }
-                    Effect::ApplyFolder => folder::apply(&mut app),
+                    Effect::ApplyFolder => {
+                        folder::apply(&mut app);
+                        if code == crate::app::Key::Review && app.mode == Mode::Browse {
+                            app.mode = Mode::Review;
+                        }
+                    }
                     Effect::Quit => return Ok(None),
                     Effect::Fetch => tasks.fetch(&app, &api),
                     Effect::Publish => match tasks.publish(&app) {

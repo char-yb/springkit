@@ -12,6 +12,7 @@ pub enum Key {
     Left,
     Right,
     Tab,
+    Review,
     Enter,
     Esc,
     Char(char),
@@ -166,16 +167,17 @@ impl App {
     fn commit(&mut self, value: String) -> Effect {
         self.mode = Mode::Browse;
         let field = &self.draft.fields[self.row];
-        if field.value == value {
-            return Effect::None;
-        }
         let key = field.key;
-        self.draft.set(key, &value);
-        if key == Setting::ArtifactId {
-            self.destination_error = None;
+        if field.value != value {
+            self.draft.set(key, &value);
+            match key {
+                Setting::ArtifactId => self.destination_error = None,
+                Setting::BootVersion => return self.refresh(),
+                _ => {}
+            }
         }
-        if key == Setting::BootVersion {
-            return self.refresh();
+        if key == Setting::PackageName {
+            self.dependencies_focused = self.draft.error(&self.draft.fields[self.row]).is_none();
         }
         Effect::None
     }
@@ -190,6 +192,17 @@ impl App {
 
     pub fn key(&mut self, k: Key) -> Effect {
         self.preset_notice = None;
+        if k == Review {
+            let effect = match self.mode {
+                Mode::Browse | Mode::Search => Effect::None,
+                Mode::Choose | Mode::Edit => self.key(Enter),
+                Mode::Folder { .. } => return Effect::ApplyFolder,
+                _ => return Effect::None,
+            };
+            self.scroll = 0;
+            self.mode = Mode::Review;
+            return effect;
+        }
         if self.mode == Mode::Review && matches!(k, Char('s' | 'S')) {
             return Effect::SavePreset;
         }
@@ -249,6 +262,7 @@ impl App {
             Mode::Review | Mode::Failed => match k {
                 Char('r' | 'R') if self.fetch_error.is_some() => return self.refresh(),
                 Esc | Left => self.mode = Mode::Browse,
+                Char('g' | 'G') if self.mode == Mode::Review => return self.key(Enter),
                 Enter if self.blocker().is_none() => {
                     self.mode = Mode::Generating;
                     return Effect::Generate;
@@ -321,7 +335,7 @@ impl App {
                 self.mode = Mode::Search;
             }
             Left => self.dependencies_focused = false,
-            Right if self.dependencies_focused => self.dependency_key(Enter),
+            Right | Enter if self.dependencies_focused => return self.key(Review),
             Right => self.dependencies_focused = true,
             Tab => self.dependencies_focused = !self.dependencies_focused,
             Char('/') => {

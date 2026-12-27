@@ -25,7 +25,7 @@ Use **↑ / ↓** to move between fields. Press **Enter** to open a list, move w
 | Group | `dev.example` |
 | Artifact | `order-api` |
 
-Build and language are independent. For a Java project with Maven, select **Maven** and **Java** instead. Name follows Artifact and Package becomes `dev.example.orderapi`. Edit either to override it. Press **R** on that field to restore automatic updates.
+Build and language are independent. For a Java project with Maven, select **Maven** and **Java** instead. Name follows Artifact and Package becomes `dev.example.orderapi`. Edit either to override it. Press **Enter** to confirm a valid Package and move to Dependencies, even if you kept the default. Press **R** on that field to restore automatic updates.
 
 At 88 columns or more, both panes are visible. Use **Tab** or **Shift+Tab** at any width to switch panes. The minimum size is 40 × 12.
 
@@ -61,7 +61,9 @@ The header shows **2 selected** because Spring Web stays selected across searche
 
 ### 3. Review the request
 
-Press **Enter** in Dependencies to review every field, both dependency IDs and the destination. Scroll with **↑ / ↓**. Press **Esc** to edit or **Enter** to request the archive and start the checks.
+Click **Review** or press **Ctrl+R** from either pane, including while searching or editing. This applies the current edit, highlighted choice or valid folder. You can also press **Enter** or **→** in the dependency list.
+
+Review the fields, dependency IDs and destination. Scroll with **↑ / ↓**. Press **Esc** to go back. Click **Generate** or press **Enter** or **G** to request the archive and start the checks. If Generate is disabled, check the message above the footer.
 
 ![Review lists the destination ./order-api, Kotlin, Gradle Kotlin DSL and the selected data-jpa and web IDs.](screenshots/review.svg)
 

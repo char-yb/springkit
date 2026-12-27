@@ -296,6 +296,30 @@ fn screen_text(app: &App) -> String {
 }
 
 #[test]
+fn choices_only_show_distinct_ids() {
+    let mut app = App::new(sample());
+    app.row = 3;
+    app.key(Enter);
+    let java = screen_text(&app);
+    assert!(java.contains("● 17"));
+    assert!(java.contains("21"));
+    assert!(!java.contains("17   17"));
+    assert!(!java.contains("21   21"));
+    app.key(Esc);
+    app.row = 5;
+    app.key(Enter);
+    let config = screen_text(&app);
+    assert!(config.contains("● Properties"));
+    assert_eq!(config.to_ascii_lowercase().matches("properties").count(), 1);
+    assert_eq!(config.to_ascii_lowercase().matches("yaml").count(), 1);
+    app.key(Esc);
+    app.draft.fields[0].choices[0].name = "Gradle - Kotlin".into();
+    app.row = 0;
+    app.key(Enter);
+    assert!(screen_text(&app).contains("Gradle - Kotlin   gradle-project-kotlin"));
+}
+
+#[test]
 fn dependency_marker_tracks_selection_while_focused() {
     let mut app = App::new(sample());
     app.compatible(1, ["data-jpa".into()].into());
@@ -454,4 +478,86 @@ fn click_cursor_respects_wide_characters_and_warning_requires_its_own_click() {
         app.key(warning.click((29, 25).into()).unwrap()),
         Effect::Publish
     );
+}
+
+#[test]
+fn review_button_and_shortcut_work_across_panes_without_generating_on_double_click() {
+    use crate::app::Key::Review;
+    for (width, height) in [(40, 12), (80, 18), (96, 26)] {
+        for start in [
+            None,
+            Some(Tab),
+            Some(Char('/')),
+            Some(Enter),
+            Some(Field(7)),
+            Some(Char('p')),
+        ] {
+            let mut app = App::new(sample());
+            app.compatible(1, ["web".into()].into());
+            if let Some(key) = start {
+                app.key(key);
+            }
+            let point = (width - 4, height - 1).into();
+            assert_eq!(targets(&app, width, height).click(point), Some(Review));
+            if start == Some(Char('p')) {
+                assert_eq!(app.key(Review), Effect::ApplyFolder);
+                continue;
+            }
+            assert_eq!(app.key(Review), Effect::None);
+            assert_eq!(app.mode, Mode::Review);
+            let buttons = targets(&app, width, height);
+            assert_ne!(buttons.click(point), Some(Enter));
+            assert_eq!(buttons.click((4, height - 1).into()), Some(Enter));
+            assert_eq!(app.key(Char('g')), Effect::Generate);
+        }
+    }
+}
+
+#[test]
+fn package_moves_to_dependencies_only_after_valid_confirmation() {
+    let mut app = App::new(sample());
+    let package = app
+        .draft
+        .fields
+        .iter()
+        .position(|f| f.key == Setting::PackageName)
+        .unwrap();
+    app.key(Field(package));
+    app.key(Esc);
+    assert!(!app.dependencies_focused);
+    app.key(Enter);
+    app.key(Enter);
+    assert!(app.dependencies_focused);
+    app.key(Left);
+    app.key(Enter);
+    app.key(Char('.'));
+    app.key(Enter);
+    assert!(!app.dependencies_focused);
+    app.key(Enter);
+    app.key(Char('r'));
+    app.key(Enter);
+    assert!(app.dependencies_focused);
+    assert!(app.draft.get(Setting::PackageName).ends_with(".r"));
+}
+
+#[test]
+fn direct_review_commits_edits_and_respects_generation_checks() {
+    use crate::app::Key::Review;
+    let mut app = App::new(sample());
+    app.key(Field(7));
+    app.key(Char('r'));
+    app.key(Review);
+    assert_eq!(app.draft.get(Setting::ArtifactId), "demor");
+    assert_eq!(app.mode, Mode::Review);
+    assert_eq!(targets(&app, 40, 12).click((4, 11).into()), None);
+    assert_eq!(app.key(Char('G')), Effect::None);
+    app.key(Esc);
+    app.key(Field(2));
+    app.key(Down);
+    assert_eq!(app.key(Review), Effect::Fetch);
+    assert_eq!(app.mode, Mode::Review);
+    app.finish_check(vec!["warning".into()]);
+    assert_eq!(app.key(Review), Effect::None);
+    assert_eq!(app.key(Char('g')), Effect::None);
+    assert_eq!(app.mode, Mode::Consent);
 }

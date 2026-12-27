@@ -68,6 +68,7 @@ pub fn input(targets: &crate::ui::Targets) -> io::Result<Input> {
         }
         Event::Key(k) if k.kind == KeyEventKind::Press => match (k.modifiers, k.code) {
             (KeyModifiers::CONTROL, KeyCode::Char('c' | 'C')) => Input::Quit,
+            (KeyModifiers::CONTROL, KeyCode::Char('r' | 'R')) => Input::Key(Key::Review),
             (KeyModifiers::CONTROL, KeyCode::Char('u')) => Input::Key(Key::Clear),
             _ if k
                 .modifiers

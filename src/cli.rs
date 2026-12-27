@@ -148,6 +148,8 @@ Requires an interactive terminal and internet access.
   ← →     Move between panes, navigate choices or move the text cursor
   Click   Open fields, toggle dependencies or use footer actions
   Wheel   Move through the pane under the pointer
+  Ctrl+R  Apply the current edit and open Review from either pane
+  G       Generate from Review (Enter also works)
   S       Save reusable settings from Review
   P       Choose the parent folder (default: current directory)
   Tab     Switch panes or browse folders in the folder editor
