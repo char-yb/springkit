@@ -1,6 +1,12 @@
 name: Update Homebrew formula
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Current stable release tag to verify
+        required: true
+        type: string
   release:
     types: [published]
   # Reconcile existing releases when installing or changing the updater.
@@ -54,12 +60,13 @@ jobs:
 
   install:
     needs: update
-    if: github.event_name == 'release'
-    runs-on: macos-15-intel
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
     timeout-minutes: 30
     permissions:
       contents: read
     env:
+      EXPECTED_TAG: ${{ inputs.tag || github.ref_name }}
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
@@ -69,5 +76,5 @@ jobs:
           brew tap char-yb/springkit https://github.com/char-yb/springkit.git
           brew install char-yb/springkit/springkit
           springkit --version
-          test "$(springkit --version)" = "springkit ${GITHUB_REF_NAME#v}"
+          test "$(springkit --version)" = "springkit ${EXPECTED_TAG#v}"
           springkit init --help
