@@ -45,7 +45,7 @@ If your current version doesn't recognize `update`, first rerun the [curl instal
 
 ## Homebrew
 
-Register the tap and install SpringKit in one step.
+Homebrew downloads the prebuilt executable for macOS or Linux (ARM64 or x86-64) and verifies its SHA-256 checksum. No Rust toolchain is required. Register the tap and install SpringKit in one step.
 
 ```sh
 brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew install char-yb/springkit/springkit
