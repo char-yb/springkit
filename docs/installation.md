@@ -17,7 +17,7 @@ springkit --version
 springkit init
 ```
 
-To start immediately in the same terminal, run `"$HOME/.local/bin/springkit" init`.
+To start immediately in the same terminal, run `"$HOME/.local/bin/springkit" init`. For future updates, run [`springkit update`](#update-springkit).
 
 The [Pages installer](https://char-yb.github.io/springkit/) serves the last verified build while a new release is in progress. The installer selects the macOS or Linux binary for ARM64 or x86-64, verifies its SHA-256 digest and installs it at `~/.local/bin/springkit`. It requires `curl` and either `sha256sum` or `shasum`. If `~/.local/bin` is missing from `PATH`, the installer adds it to `~/.zshrc` (or `$ZDOTDIR/.zshrc`) for Zsh or `~/.bashrc` for Bash. For other shells, add that directory to your path manually.
 
@@ -51,7 +51,7 @@ Homebrew downloads the prebuilt executable for macOS or Linux (ARM64 or x86-64) 
 brew tap char-yb/springkit https://github.com/char-yb/springkit.git && brew install char-yb/springkit/springkit
 ```
 
-The full name [trusts only this formula](https://docs.brew.sh/Tap-Trust). After the first install, you can use `brew install springkit`. To upgrade, run `brew update && brew upgrade springkit`. To remove, run `brew uninstall springkit` and `brew untap char-yb/springkit`.
+The full name [trusts only this formula](https://docs.brew.sh/Tap-Trust). After the first install, you can use `brew install springkit`. To upgrade, run [`springkit update`](#update-springkit) or `brew update && brew upgrade springkit`. To remove, run `brew uninstall springkit` and `brew untap char-yb/springkit`.
 
 <details>
 <summary>Using the retired homebrew-springkit tap? Migrate your installation</summary>
@@ -105,7 +105,7 @@ With a current stable [Rust toolchain](https://rust-lang.org/tools/install/), in
 cargo install springkit
 ```
 
-Check the installation with `springkit --version`. Run `springkit` for help or `springkit init` to create a project.
+Check the installation with `springkit --version`. Run `springkit` for help or `springkit init` to create a project. For future updates, run [`springkit update`](#update-springkit).
 
 ### Install from source
 

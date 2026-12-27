@@ -134,7 +134,8 @@ Options:
   -h, --help      Show help
   -V, --version   Print the installed version
 
-Get started: springkit init";
+Get started: springkit init
+Update later: springkit update";
 
 pub const INIT_HELP: &str = "\
 Usage: springkit init [--preset NAME]

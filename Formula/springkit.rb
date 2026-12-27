@@ -22,6 +22,13 @@ class Springkit < Formula
     chmod 0755, bin/"springkit"
   end
 
+  def caveats
+    <<~EOS
+      Get started: springkit init
+      Update later: springkit update
+    EOS
+  end
+
   test do
     assert_equal "springkit #{version}", shell_output("#{bin}/springkit --version").strip
     assert_match "springkit init", shell_output(bin/"springkit")

@@ -36,25 +36,32 @@ install_springkit() (
         exit 1
     fi
     chmod 755 "$tmp/springkit"
+    first_install=yes
+    if [ -f "$dest" ]; then first_install=no; fi
     mv -f "$tmp/springkit" "$dest"
     echo "Installed SpringKit $tag at $dest"
 
     case ":${PATH}:" in
-        *":$dir:"*) echo 'Run springkit init to get started.'; exit 0 ;;
+        *":$dir:"*) echo 'Run springkit init to get started.' ;;
+        *)
+            line='export PATH="$HOME/.local/bin:$PATH"'
+            case "${SHELL:-}" in
+                */zsh) profile="${ZDOTDIR:-$HOME}/.zshrc" ;;
+                */bash) profile="$HOME/.bashrc" ;;
+                *) echo "Add $dir to PATH in your shell settings."; profile='' ;;
+            esac
+            if [ -n "$profile" ]; then
+                if ! grep -Fqx "$line" "$profile" 2>/dev/null; then
+                    printf '\n%s\n' "$line" >> "$profile"
+                    echo "Added $dir to PATH in $profile."
+                fi
+                echo 'Open a new terminal and run springkit init.'
+            fi
+            echo "To start now, run: \"$dest\" init"
+            ;;
     esac
-    line='export PATH="$HOME/.local/bin:$PATH"'
-    case "${SHELL:-}" in
-        */zsh) profile="${ZDOTDIR:-$HOME}/.zshrc" ;;
-        */bash) profile="$HOME/.bashrc" ;;
-        *) echo "Add $dir to PATH in your shell settings."; profile='' ;;
-    esac
-    if [ -n "$profile" ]; then
-        if ! grep -Fqx "$line" "$profile" 2>/dev/null; then
-            printf '\n%s\n' "$line" >> "$profile"
-            echo "Added $dir to PATH in $profile."
-        fi
-        echo 'Open a new terminal and run springkit init.'
+    if [ "$first_install" = yes ]; then
+        echo 'To update SpringKit later, run springkit update.'
     fi
-    echo "To start now, run: \"$dest\" init"
 )
 install_springkit

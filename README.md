@@ -29,6 +29,8 @@ springkit --version
 springkit init
 ```
 
+When a new version is available, run [`springkit update`](docs/installation.md#update-springkit) (v0.4.2 and later). Use `springkit update --dry-run` to preview the installation method and path without changing anything.
+
 Starting with v0.4.1, SpringKit suggests corrections for mistyped commands and options. For example, `springkit --vrsion` suggests `--version` without running it.
 
 Confirm **Package** with **Enter** to move to Dependencies. Press **/** to search and **Space** to select a dependency.
@@ -42,8 +44,6 @@ Selected dependencies show `[v]`. In this [v0.4.4 Kotlin walkthrough](docs/init.
 ![SpringKit shows two selected dependencies for order-api and one match for Spring Data JPA](docs/screenshots/dependencies.svg)
 
 Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#cargo) or a [release binary](https://github.com/char-yb/springkit/releases/latest)? Homebrew now installs a prebuilt binary without compiling Rust. Choose one installation method to avoid conflicting copies.
-
-In v0.4.2 and later, update an existing installation with [`springkit update`](docs/installation.md#update-springkit). Use `springkit update --dry-run` to preview the installation method and path.
 
 ## Guides
 

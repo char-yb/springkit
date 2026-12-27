@@ -14,6 +14,7 @@ fn guide_works_outside_a_terminal() {
     let text = std::str::from_utf8(&guide.stdout).unwrap();
     assert!(text.contains("springkit [command]"));
     assert!(text.contains("springkit init"));
+    assert!(text.contains("springkit update"));
     for args in [&["help"], &["--help"], &["-h"]] {
         assert_eq!(run(args).stdout, guide.stdout);
     }
