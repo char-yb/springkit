@@ -41,6 +41,8 @@ Selected dependencies show `[v]`. In this [v0.4.0 Kotlin walkthrough](docs/init.
 
 Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#cargo) or a [release binary](https://github.com/char-yb/springkit/releases/latest)? Choose one installation method to avoid conflicting copies.
 
+Update an existing installation with [`springkit update`](docs/installation.md#update-springkit). Use `springkit update --dry-run` to preview the installation method and path.
+
 ## Guides
 
 | I want to… | Start here |

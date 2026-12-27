@@ -21,9 +21,25 @@ To start immediately in the same terminal, run `"$HOME/.local/bin/springkit" ini
 
 The [Pages installer](https://char-yb.github.io/springkit/) serves the last verified build while a new release is in progress. The installer selects the macOS or Linux binary for ARM64 or x86-64, verifies its SHA-256 digest and installs it at `~/.local/bin/springkit`. It requires `curl` and either `sha256sum` or `shasum`. If `~/.local/bin` is missing from `PATH`, the installer adds it to `~/.zshrc` (or `$ZDOTDIR/.zshrc`) for Zsh or `~/.bashrc` for Bash. For other shells, add that directory to your path manually.
 
-Rerun the install command to update. To remove the binary, run `rm "$HOME/.local/bin/springkit"`. Keep the PATH entry if you use other tools in that directory. You can also [download the binaries and SHA256SUMS](https://github.com/char-yb/springkit/releases/latest) directly.
+To remove the binary, run `rm "$HOME/.local/bin/springkit"`. Keep the PATH entry if you use other tools in that directory. You can also [download the binaries and SHA256SUMS](https://github.com/char-yb/springkit/releases/latest) directly.
 
 Choose one installation method. If you already use Homebrew or Cargo, update through the same tool to avoid duplicate installations.
+
+## Update SpringKit
+
+```sh
+springkit update --dry-run
+springkit update
+springkit --version
+```
+
+The optional preview prints the method and path without contacting a server. The update targets the executable you launched. If you have multiple copies, run `type -a springkit` and use the full path to select one.
+
+- **curl** checks the latest verified release on GitHub Pages. It verifies the SHA-256 checksum before replacing `~/.local/bin/springkit` and skips equal or older versions. A manually copied binary at this location is treated as a curl install unless Cargo tracks it.
+- **Homebrew** checks that the active `brew` manages this installation, then runs `brew update` and `brew upgrade char-yb/springkit/springkit`.
+- **Cargo** reads the installation record and keeps the same installation root and source (crates.io or the official GitHub repository's default branch). For local builds, pinned branches or other sources, repeat your original install command.
+
+If your current version doesn't recognize `update`, first rerun the [curl installer](#quick-install-with-curl), [Homebrew upgrade](#homebrew) or [Cargo install](#cargo) matching your installation.
 
 ## Homebrew
 

@@ -18,7 +18,8 @@ fn help_is_offline_and_commands_are_discoverable() {
     let dir = tempfile::tempdir().unwrap();
     let guide = run(dir.path(), &["--help"]);
     for name in [
-        "run", "build", "generate", "deploy", "status", "monitor", "logs", "history", "rollback",
+        "update", "run", "build", "generate", "deploy", "status", "monitor", "logs", "history",
+        "rollback",
     ] {
         assert!(String::from_utf8_lossy(&guide.stdout).contains(name));
         let out = run(dir.path(), &[name, "--help"]);

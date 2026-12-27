@@ -114,6 +114,7 @@ Usage: springkit [command]
 Commands:
   init            Create a Spring Boot project interactively
   preset          Save, edit and share optional project defaults
+  update          Update this installation using its original method
   doctor          Check local tools and ports without running a build
   inspect         List direct dependencies in the current directory
   deps            Search, check or edit project dependencies

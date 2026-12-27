@@ -3,6 +3,7 @@ mod actuator;
 mod build;
 mod deploy;
 mod doctor;
+mod update;
 
 use anyhow::{Context, Result, ensure};
 use clap::{Args, CommandFactory, Parser, ValueEnum};
@@ -16,6 +17,12 @@ use std::{
 #[derive(Parser)]
 #[command(name = "springkit", disable_help_subcommand = true)]
 enum Operation {
+    /// Update this installation using Homebrew, Cargo or the verified curl release
+    Update {
+        /// Show the installation method and path without downloading or updating
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Manage personal presets and portable JSON files
     #[command(subcommand)]
     Preset(crate::preset::Action),
@@ -153,6 +160,7 @@ pub fn dispatch(args: &[OsString]) -> Option<Result<ExitCode>> {
 
 fn execute(op: Operation) -> Result<()> {
     match op {
+        Operation::Update { dry_run } => update::run(dry_run),
         Operation::Preset(action) => crate::preset::run(action),
         Operation::Doctor(options) => doctor::run(options),
         Operation::Run {

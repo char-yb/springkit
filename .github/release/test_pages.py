@@ -1,4 +1,5 @@
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,6 +34,11 @@ class PagesTests(unittest.TestCase):
         stage(self.tag, self.files, self.site)
         self.assertEqual(self.index.read_bytes(), (self.files / "install.sh").read_bytes())
         self.assertNotIn("releases/latest", self.index.read_text())
+        manifest = json.loads((self.site / "update.json").read_text())
+        self.assertEqual(manifest["version"], self.tag[1:])
+        self.assertEqual(len(manifest["sha256"]), 4)
+        for platform, digest in manifest["sha256"].items():
+            self.assertEqual(digest, hashlib.sha256(f"springkit-{platform}".encode()).hexdigest())
 
     def test_each_missing_or_corrupt_asset_preserves_previous_installer(self):
         for file in self.files.iterdir():
@@ -45,6 +51,7 @@ class PagesTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     stage(self.tag, self.files, self.site)
                 self.assertEqual(self.index.read_text(), "previous installer")
+                self.assertFalse((self.site / "update.json").exists())
             file.write_bytes(original)
 
     def test_wrong_tag_and_prerelease_never_replace_installer(self):
