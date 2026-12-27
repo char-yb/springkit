@@ -27,6 +27,8 @@ Choose one installation method. If you already use Homebrew or Cargo, update thr
 
 ## Update SpringKit
 
+Available in SpringKit v0.4.2 and later.
+
 ```sh
 springkit update --dry-run
 springkit update
