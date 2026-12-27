@@ -29,11 +29,13 @@ springkit --version
 springkit init
 ```
 
+Starting with v0.4.1, SpringKit suggests corrections for mistyped commands and options. For example, `springkit --vrsion` suggests `--version` without running it.
+
 Press **/** to search, **Space** to select a dependency and **Enter** in the dependency pane to review. **P** changes the destination. SpringKit saves to `./<artifactId>` by default and never overwrites an existing project.
 
 In v0.3.0 and later, use **← / →** to switch panes and **↑ / ↓** to move between rows. You can also click fields, dependencies and footer actions, or scroll with the mouse wheel.
 
-Selected dependencies show `[v]`. In this [Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
+Selected dependencies show `[v]`. In this [v0.4.0 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
 
 ![SpringKit shows two selected dependencies for order-api and one match for Spring Data JPA](docs/screenshots/dependencies.png)
 
