@@ -33,6 +33,9 @@ jobs:
             echo "::error::Expected a stable release tagged v$version"
             exit 1
           fi
+      - name: Check the README and TUI snapshots against the release tag
+        if: github.event_name == 'release'
+        run: make check-release-docs SPRINGKIT_RELEASE_TAG="$GITHUB_REF_NAME"
       - run: cargo test --locked
       - run: cargo publish --locked --dry-run --registry crates-io
 

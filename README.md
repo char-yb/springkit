@@ -35,11 +35,11 @@ Press **/** to search, **Space** to select a dependency and **Enter** in the dep
 
 In v0.3.0 and later, use **← / →** to switch panes and **↑ / ↓** to move between rows. You can also click fields, dependencies and footer actions, or scroll with the mouse wheel.
 
-Selected dependencies show `[v]`. In this [v0.4.0 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
+Selected dependencies show `[v]`. In this [v0.4.3 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
 
-![SpringKit shows two selected dependencies for order-api and one match for Spring Data JPA](docs/screenshots/dependencies.png)
+![SpringKit shows two selected dependencies for order-api and one match for Spring Data JPA](docs/screenshots/dependencies.svg)
 
-Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#cargo) or a [release binary](https://github.com/char-yb/springkit/releases/latest)? Choose one installation method to avoid conflicting copies.
+Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#cargo) or a [release binary](https://github.com/char-yb/springkit/releases/latest)? Homebrew now installs a prebuilt binary without compiling Rust. Choose one installation method to avoid conflicting copies.
 
 In v0.4.2 and later, update an existing installation with [`springkit update`](docs/installation.md#update-springkit). Use `springkit update --dry-run` to preview the installation method and path.
 

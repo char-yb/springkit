@@ -2,7 +2,9 @@
 
 # Publishing a release
 
-Set the same version in `Cargo.toml` and `Cargo.lock`, then publish a stable GitHub Release with a matching tag such as `v0.2.0`. A Git tag alone does not trigger a formula update. Drafts and prereleases are ignored.
+Set the same version in `Cargo.toml` and `Cargo.lock`. Run `make release-docs` to regenerate the README walkthrough label and all four project screenshots from the offline TUI fixture. Review the rendered screens and include them with the version bump. Keep historical minimum versions accurate.
+
+Before publishing, run `make check-release-docs SPRINGKIT_RELEASE_TAG=vX.Y.Z` with the intended tag. Both the native and crates.io release jobs repeat this check. Publish a stable GitHub Release at the verified commit with the matching tag. A Git tag alone does not trigger a formula update. Drafts and prereleases are ignored.
 
 Each published stable release triggers native builds for Apple Silicon and Intel Macs and for ARM64 and x86-64 Linux. The workflow builds the tagged source using the lockfile, checks the CLI on each platform and uploads the binaries, `SHA256SUMS` and `install.sh` to the release. Each Mac tests the installer in a temporary home directory on its build runner, using the local binary in place of the pending download. After publication, the workflow downloads all six public files and compares them byte for byte with the release files. Both Linux architectures also run the public installer in temporary home directories. Allow the workflow to finish before sharing the new release. After the native release workflow succeeds, the [Pages workflow](../.github/workflows/installer-pages.yml) checks all four public binaries against the checksums and installer, then publishes the version-specific script. A missing or invalid file leaves the previous installer in place. Keep older release assets available for cached installers.
 

@@ -1,5 +1,6 @@
 mod archive;
 mod http;
+mod release_docs;
 use crate::domain::Draft;
 use crate::domain::Setting;
 use crate::initializr::parse;

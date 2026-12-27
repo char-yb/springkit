@@ -38,6 +38,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check the README and TUI snapshots against the release tag
+        if: github.event_name == 'release'
+        run: make check-release-docs SPRINGKIT_RELEASE_TAG="$GITHUB_REF_NAME"
       - run: sh .github/release/test-install.sh
 
   build:

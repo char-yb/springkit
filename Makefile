@@ -1,6 +1,8 @@
 .PHONY: help harness-sync
 
 help:
+	@echo 'make release-docs        Refresh README and walkthrough screenshots'
+	@echo 'make check-release-docs  Verify the walkthrough against the current build'
 	@echo 'make harness-sync   Link the locally configured development harness'
 
 harness-sync:
@@ -18,3 +20,11 @@ harness-sync:
 		test -L "$$file" || ln -s "$$vault/$$file" "$$file"; \
 	done; \
 	echo 'SpringKit harness linked.'
+
+.PHONY: release-docs check-release-docs
+release-docs:
+	SPRINGKIT_WRITE_DOCS=1 cargo test --locked --bin springkit tests::release_docs::walkthrough -- --ignored --exact
+	$(MAKE) check-release-docs
+
+check-release-docs:
+	SPRINGKIT_WRITE_DOCS=0 cargo test --locked --bin springkit tests::release_docs::walkthrough -- --ignored --exact

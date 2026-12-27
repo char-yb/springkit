@@ -14,7 +14,7 @@ This walkthrough creates a Kotlin service called `order-api` with Gradle Kotlin 
 
 ### 1. Configure the project
 
-![SpringKit starts with the Build field highlighted in Project and the dependency catalog on the right.](screenshots/project.png)
+![SpringKit starts with the Build field highlighted in Project and the dependency catalog on the right.](screenshots/project.svg)
 
 Use **↑ / ↓** to move between fields. Press **Enter** to open a list, move with the arrow keys and press **Enter** to apply. In a text field, press **Enter**, **Ctrl+U** to clear the old value, then type and press **Enter** again. **Esc** discards an edit.
 
@@ -55,7 +55,7 @@ Choosing a folder fills the input. Check the preview and press **Enter** to appl
 
 Press **/** and type `spring web`. Press **Enter** to focus the results, then **Space** on Spring Web. Repeat with `spring data jpa`. Search matches names, IDs and categories locally. In v0.3.0 and later, **↑** on the first result returns to the search field and **↓** returns to the results.
 
-![Spring Data JPA is checked. The header shows two selections even though the filter only shows one result.](screenshots/dependencies.png)
+![Spring Data JPA is checked. The header shows two selections even though the filter only shows one result.](screenshots/dependencies.svg)
 
 The header shows **2 selected** because Spring Web stays selected across searches. Press **Space** again to remove a selection or **Esc** to clear the filter. You can also continue with no dependencies.
 
@@ -63,7 +63,7 @@ The header shows **2 selected** because Spring Web stays selected across searche
 
 Press **Enter** in Dependencies to review every field, both dependency IDs and the destination. Scroll with **↑ / ↓**. Press **Esc** to edit or **Enter** to request the archive and start the checks.
 
-![Review lists the destination ./order-api, Kotlin, Gradle Kotlin DSL and the selected data-jpa and web IDs.](screenshots/review.png)
+![Review lists the destination ./order-api, Kotlin, Gradle Kotlin DSL and the selected data-jpa and web IDs.](screenshots/review.svg)
 
 In v0.4.0 and later, press **S** or click **S Preset** to [save reusable settings](presets.md) and return to Review. This does not generate a project.
 
@@ -71,7 +71,7 @@ In v0.4.0 and later, press **S** or click **S Preset** to [save reusable setting
 
 SpringKit checks the staged project's dependency metadata before creating the destination. An advisory can come from a build plugin. A partial graph means some transitive versions remain unverified.
 
-![Dependency warnings show a Commons Lang advisory, incomplete coverage and the default No decision.](screenshots/consent.png)
+![Dependency warnings show a Commons Lang advisory, incomplete coverage and the default No decision.](screenshots/consent.svg)
 
 **The default is No.** Scroll through the report. If you are unsure, press **N** or **Esc** to discard the staged copy and return to review. Press **Esc** again to change settings. Press **Y** to accept the displayed risks and save this project. In v0.3.0 and later, clicking **Y Save anyway** also accepts them. **Enter** never accepts a warning.
 
