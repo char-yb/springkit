@@ -1,17 +1,17 @@
 class Springkit < Formula
   desc "Terminal project generator for Spring Initializr"
   homepage "https://github.com/char-yb/springkit"
-  version "0.4.8"
+  version "0.4.9"
   license "MIT"
 
   os = OS.mac? ? "macos" : "linux"
   arch = Hardware::CPU.arm? ? "arm64" : "x86_64"
   platform = "#{os}-#{arch}"
   checksums = {
-    "macos-arm64"  => "180b1361a5211eda277933c594a622cdcb76d96c6dffa174cbd0fc69b8909c4e",
-    "macos-x86_64" => "051168d7f29097a2b910be639166f6a494f81b1a1fea0cdc44ea73649da0f5c9",
-    "linux-arm64"  => "9c5722172ba753a23d585b7264b900ccb46bd0c0de1fc990a77c18ba116e1b4b",
-    "linux-x86_64" => "3079d7409478ce479d200f8b18205fe950db9b3590039006b5e084c137d28ebd",
+    "macos-arm64"  => "e2f36864ada891c3673a31849034c018b415605e6f1c9bc5c0628813f08fe968",
+    "macos-x86_64" => "00c41d3ee6b65edc6b88d47ec1f2fa9279a91530eff8071f72db7e25f888354d",
+    "linux-arm64"  => "4e7a6dff874d1e1f46ab371c6b5a13161dba77a40e84338d42301046a218c893",
+    "linux-x86_64" => "ae1370556ba3225618c2bedeb450a8c3ded132bfd5f182f7d216d159e4cd8354",
   }
 
   url "https://github.com/char-yb/springkit/releases/download/v#{version}/springkit-#{platform}", using: :nounzip
