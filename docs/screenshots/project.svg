@@ -4,7 +4,7 @@
 <text x="20" y="35" fill="#85ed80" textLength="100" lengthAdjust="spacingAndGlyphs">&#160;⠀⣠⣶⣿⣿⣿⠶⠐⣇</text>
 <text x="20" y="55" fill="#85ed80" textLength="100" lengthAdjust="spacingAndGlyphs">&#160;⣼⡿⠛⠉⠉⠀⢀⠔⢹</text>
 <text x="140" y="55" fill="#85ed80" textLength="90" lengthAdjust="spacingAndGlyphs" font-weight="bold">SpringKit</text>
-<text x="230" y="55" fill="#c7d2db" textLength="80" lengthAdjust="spacingAndGlyphs">&#160;&#160;v0.4.8</text>
+<text x="230" y="55" fill="#c7d2db" textLength="80" lengthAdjust="spacingAndGlyphs">&#160;&#160;v0.4.9</text>
 <text x="20" y="75" fill="#85ed80" textLength="100" lengthAdjust="spacingAndGlyphs">&#160;⢻⣇⣀⡤⠔⠊⠁⢀⣼</text>
 <text x="140" y="75" fill="#edf5fa" textLength="110" lengthAdjust="spacingAndGlyphs" font-weight="bold">./order-api</text>
 <text x="250" y="75" fill="#85ed80" textLength="120" lengthAdjust="spacingAndGlyphs">&#160;&#160;0&#160;selected</text>

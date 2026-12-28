@@ -132,3 +132,21 @@ fn catalog_commands_need_an_unambiguous_boot_version() {
     }
     assert_eq!(fs::read_to_string(file).unwrap(), source);
 }
+
+#[test]
+fn updates_skip_unresolved_versions_and_never_modify_builds() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("pom.xml");
+    let source = r#"<project>
+  <dependencies>
+    <dependency><groupId>org.example</groupId><artifactId>one</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.example</groupId><artifactId>two</artifactId></dependency>
+  </dependencies>
+</project>"#;
+    fs::write(&file, source).unwrap();
+    let out = run(dir.path(), &["deps", "updates"], true);
+    assert!(out.contains("org.example:one") && out.contains("org.example:two"));
+    assert!(out.contains("0 checked"));
+    run(dir.path(), &["deps", "updates", "--apply"], false);
+    assert_eq!(fs::read_to_string(file).unwrap(), source);
+}

@@ -33,6 +33,7 @@ impl Command {
             }
             [first, second] => match (first.to_str()?, second.to_str()?) {
                 ("help", "docker") => Some(Self::Docker(vec!["--help".into()])),
+                ("deps", "updates") => Some(Self::Deps(Action::Updates)),
                 ("deps", "check") => Some(Self::Deps(Action::Check(None))),
                 ("help", "deps") | ("deps", "--help" | "-h") => Some(Self::DepsHelp),
                 ("help", "init") => Some(Self::InitHelp),
@@ -94,7 +95,12 @@ pub fn suggestion(args: &[OsString]) -> Option<String> {
         "init" => closest(token(1)?, ["--preset", "--help", "-h"]),
         "deps" => match token(1)? {
             "add" | "remove" => closest(token(3)?, ["--apply"]),
-            action => closest(action, ["search", "check", "add", "remove", "--help", "-h"]),
+            action => closest(
+                action,
+                [
+                    "search", "check", "updates", "add", "remove", "--help", "-h",
+                ],
+            ),
         },
         flag if flag.starts_with('-') => closest(flag, ["--version", "--help", "-V", "-h"]),
         _ => {
@@ -183,6 +189,7 @@ pub const DEPS_HELP: &str = "\
 Run in a directory with one pom.xml, build.gradle or build.gradle.kts.
 
   springkit deps search <query>                Search by ID, name, category or coordinate
+  springkit deps updates                       Check Boot and explicit versions on Maven Central
   springkit deps check                         Review direct declarations
   springkit deps check <id>                    Check an Initializr ID for this Boot version
   springkit deps add <id|group:artifact> [--apply]

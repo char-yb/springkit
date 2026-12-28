@@ -1,10 +1,12 @@
 //! Inspect and edit direct dependencies without evaluating build scripts.
 mod catalog;
 mod copy;
+mod updates;
 pub use copy::settings;
 
 pub enum Action {
     Inspect,
+    Updates,
     Search(String),
     Check(Option<String>),
     Edit(Edit),
@@ -260,6 +262,7 @@ pub fn run(action: Action) -> Result<()> {
         return Ok(());
     }
     let mut edit = match action {
+        Action::Updates => return updates::run(&block),
         Action::Edit(edit) => edit,
         query => return catalog::query(&block, query),
     };

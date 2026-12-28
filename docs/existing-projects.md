@@ -65,3 +65,15 @@ springkit deps remove org.springframework.boot:spring-boot-starter-validation --
 Removal requires a single plain declaration. Explicit versions, test scopes and custom exclusions require manual review. Related plugins, tests and configuration files remain untouched. Run your normal build and test suite after a change.
 
 Need the right coordinate? [Search by Initializr ID and check the Boot version](dependency-checks.md).
+
+## Check for updates
+
+Since v0.4.9, run `springkit deps updates` inside a module to compare the literal Boot parent or plugin and pinned direct dependencies with Maven Central. Only run this if you can share their group and artifact names with Maven Central. SpringKit makes no build changes, runs no build scripts and does not send the build file.
+
+```text
+org.springframework.boot:spring-boot-dependencies 3.4.0 -> 4.0.0
+```
+
+This example shows a newer release across a major version boundary. Check migration guidance and compatibility before changing versions. The comparison includes one to four numeric components and excludes qualifiers such as milestones, release candidates and snapshots. Properties, version catalogs and transitive dependencies are not resolved. For versionless starters, review the Boot version and the project's dependency management.
+
+The summary separates checked, newer, skipped and failed counts. Lookup errors return a nonzero status after reporting available results. A newer version is informational. Use `springkit deps check` separately for Initializr compatibility.

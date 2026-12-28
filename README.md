@@ -39,7 +39,7 @@ Click **Review** or press **Ctrl+R** from either pane. In Review, click **Genera
 
 In v0.3.0 and later, use **← / →** to switch panes and **↑ / ↓** to move between rows. You can also click fields, dependencies and footer actions, or scroll with the mouse wheel.
 
-Selected dependencies show `[v]`. In this [v0.4.8 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
+Selected dependencies show `[v]`. In this [v0.4.9 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
 
 ![SpringKit shows two selected dependencies for order-api and one match for Spring Data JPA](docs/screenshots/dependencies.svg)
 
@@ -100,7 +100,9 @@ springkit deps check web
 springkit deps add web
 ```
 
-The last command previews one starter declaration. Only `--apply` writes changes. Run `springkit deps check` to review all recognized direct declarations or `springkit deps --help` for edit syntax.
+Use [`springkit deps updates`](docs/existing-projects.md#check-for-updates) for a read-only check of Spring Boot and pinned dependencies. This sends group and artifact names to Maven Central.
+
+The last command in the example previews one starter declaration. Only `--apply` writes changes. Run `springkit deps check` to review all recognized direct declarations or `springkit deps --help` for edit syntax.
 
 ## Optional Docker services
 

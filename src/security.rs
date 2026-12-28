@@ -68,7 +68,7 @@ impl Package {
     }
 }
 
-fn request(req: RequestBuilder) -> Result<Vec<u8>> {
+pub(crate) fn request(req: RequestBuilder) -> Result<Vec<u8>> {
     const LIMIT: u64 = 4 << 20;
     let mut bytes = Vec::new();
     req.send()?
