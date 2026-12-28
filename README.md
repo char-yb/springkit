@@ -39,7 +39,7 @@ Click **Review** or press **Ctrl+R** from either pane. In Review, click **Genera
 
 In v0.3.0 and later, use **← / →** to switch panes and **↑ / ↓** to move between rows. You can also click fields, dependencies and footer actions, or scroll with the mouse wheel.
 
-Selected dependencies show `[v]`. In this [v0.4.7 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
+Selected dependencies show `[v]`. In this [v0.4.8 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
 
 ![SpringKit shows two selected dependencies for order-api and one match for Spring Data JPA](docs/screenshots/dependencies.svg)
 
@@ -70,6 +70,10 @@ springkit init --name order-api --build gradle-kotlin --language kotlin --depend
 Use `--no-interactive` to download and check the project. Read the [report and save policy](docs/init.md#scripted-generation) before adding `--accept-warnings`. Plain `springkit init` still opens the TUI.
 
 Reuse [settings from a local project](docs/init.md#reuse-a-local-project) with `springkit init --from ../order-api --name payment-api --dry-run`. Review the package before generating.
+
+## Team templates
+
+Run `springkit template list` and `springkit template show api` from a repository with [shared JSON templates](docs/presets.md#team-templates). Use `springkit init --template api --name order-api` to customize one without importing it.
 
 ## Presets and Doctor
 

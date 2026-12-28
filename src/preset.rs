@@ -1,5 +1,6 @@
 //! Portable, opt-in project defaults. Never store destinations or credentials.
 mod editor;
+pub mod template;
 use crate::domain::{Draft, Setting};
 use anyhow::{Context, Result, ensure};
 use clap::{Args, Subcommand};

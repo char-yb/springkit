@@ -60,3 +60,29 @@ springkit preset import shared-api team.json --apply
 Inspect the JSON before sharing it. Settings may include internal group or package names. Import accepts only known settings in a regular JSON file up to 64 KiB. Save, import and export refuse to overwrite an existing target. Only edit replaces a saved preset.
 
 Presets live under `$XDG_CONFIG_HOME/springkit/presets` when that variable is an absolute path, otherwise under `~/.config/springkit/presets`. Names start with a letter or digit and can also contain dots, hyphens and underscores.
+
+## Team templates
+
+Since v0.4.8, a team can commit a reviewed preset JSON file to `.springkit/templates/api.json` and use it directly. From the repository root, create the file manually or export a personal preset with `springkit preset export my-backend .springkit/templates/api.json --apply` after creating the directory.
+
+```json
+{
+  "build": "gradle-kotlin",
+  "language": "kotlin",
+  "dependencies": ["web", "data-jpa"],
+  "docker": ["redis"]
+}
+```
+
+```sh
+springkit template list
+springkit template show api
+springkit init --template api --name order-api --dry-run
+springkit init --template api --name order-api
+cd order-api
+springkit docker --template ../.springkit/templates/api.json
+```
+
+A name resolves only in the current directory's `.springkit/templates`. For any other location pass a path such as `./team.json`. Show validates the shared file offline. Templates use the same 64 KiB JSON schema as presets. SpringKit rejects unknown fields and symbolic link files. Keep secrets out of shared files.
+
+Templates are opt-in. They do not install a personal preset or run scripts. Use one of `--template`, `--preset` or `--from`. Explicit settings override the template, including replacement of the full dependency list. Docker remains a separate preview until you add `--apply`.

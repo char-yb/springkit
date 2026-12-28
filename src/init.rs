@@ -17,6 +17,8 @@ pub struct Options {
     preset: Option<String>,
     #[arg(long, conflicts_with = "preset")]
     from: Option<PathBuf>,
+    #[arg(long, conflicts_with_all=["preset","from"])]
+    template: Option<String>,
     #[command(flatten)]
     pub settings: Preset,
     #[arg(long)]
@@ -41,6 +43,9 @@ impl Options {
         );
         if let Some(name) = &self.preset {
             self.settings = preset::load(name)?.overlay(self.settings);
+        }
+        if let Some(name) = &self.template {
+            self.settings = preset::template::load(name)?.overlay(self.settings);
         }
         if let Some(dir) = &self.from {
             self.settings = crate::deps::settings(dir, self.settings)?;

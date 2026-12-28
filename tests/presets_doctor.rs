@@ -287,3 +287,28 @@ fn a_listening_port_is_not_necessarily_redis() {
     assert!(!text.contains("NOAUTH"));
     server.join().unwrap();
 }
+
+#[test]
+fn team_templates_are_explicit_and_leave_user_settings_alone() {
+    let d = tempfile::tempdir().unwrap();
+    let dir = d.path();
+    let folder = dir.join(".springkit/templates");
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(
+        folder.join("api.json"),
+        r#"{"language":"kotlin","docker":["redis"]}"#,
+    )
+    .unwrap();
+    assert_eq!(run(dir, &["template", "list"]).trim(), "api");
+    assert!(run(dir, &["template", "show", "api"]).contains("kotlin"));
+    assert!(run(dir, &["docker", "--template", "api"]).contains("redis"));
+    assert!(!dir.join("config").exists());
+    fs::write(folder.join("bad.json"), r#"{"script":"ignored"}"#).unwrap();
+    for args in [
+        &["init", "--template", "bad"][..],
+        &["template", "show", "../api"],
+        &["init", "--template", "api", "--preset", "mine"],
+    ] {
+        assert!(!cli(dir).args(args).output().unwrap().status.success());
+    }
+}

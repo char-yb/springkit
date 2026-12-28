@@ -26,6 +26,9 @@ enum Operation {
     /// Manage personal presets and portable JSON files
     #[command(subcommand)]
     Preset(crate::preset::Action),
+    /// Browse shared project templates
+    #[command(subcommand)]
+    Template(crate::preset::template::Action),
     /// Diagnose local tools and loopback ports without running project code
     Doctor(doctor::Options),
     /// Run bootRun or spring-boot:run in this trusted project
@@ -162,6 +165,7 @@ fn execute(op: Operation) -> Result<()> {
     match op {
         Operation::Update { dry_run } => update::run(dry_run),
         Operation::Preset(action) => crate::preset::run(action),
+        Operation::Template(action) => crate::preset::template::run(action),
         Operation::Doctor(options) => doctor::run(options),
         Operation::Run {
             profile,

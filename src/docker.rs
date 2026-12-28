@@ -16,6 +16,7 @@ Usage: springkit docker [SERVICE[:HOST_PORT] ...] [--apply]
 
   springkit docker                         Open the optional service picker
   springkit docker postgres redis          Preview only
+  springkit docker --template NAME [--apply] Use shared services
   springkit docker --preset NAME [--apply] Use saved services
   springkit docker postgres:15432 redis --apply
 
@@ -106,7 +107,7 @@ fn parse(args: &[impl AsRef<std::ffi::OsStr>]) -> Result<Selection> {
             .position(|s| s.name == name)
             .with_context(|| {
                 let suggestion = if name.starts_with('-') {
-                    crate::cli::closest(name, ["--apply", "--preset", "--help", "-h"])
+                    crate::cli::closest(name, ["--apply", "--preset", "--template", "--help", "-h"])
                 } else {
                     crate::cli::closest(name, SERVICES.iter().map(|s| s.name))
                 };
@@ -232,7 +233,7 @@ pub fn run(args: &[OsString]) -> Result<()> {
         }
         let specs = &args[..args.len() - usize::from(apply)];
         let selected = match specs {
-            [flag, _, extra, ..] if flag == "--preset" => {
+            [flag, _, extra, ..] if flag == "--preset" || flag == "--template" => {
                 if let Some(hint) = extra
                     .to_str()
                     .and_then(|arg| crate::cli::closest(arg, ["--apply"]))
@@ -241,8 +242,13 @@ pub fn run(args: &[OsString]) -> Result<()> {
                 }
                 anyhow::bail!("Unexpected argument after preset. Run springkit docker --help");
             }
-            [flag, name] if flag == "--preset" => {
-                let preset = crate::preset::load(name.to_str().context("Invalid preset name")?)?;
+            [flag, name] if flag == "--preset" || flag == "--template" => {
+                let name = name.to_str().context("Invalid preset or template name")?;
+                let preset = if flag == "--template" {
+                    crate::preset::template::load(name)?
+                } else {
+                    crate::preset::load(name)?
+                };
                 ensure!(
                     !preset.docker.is_empty(),
                     "No Docker services in this preset"

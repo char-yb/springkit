@@ -116,6 +116,7 @@ Usage: springkit [command]
 
 Commands:
   init            Create a Spring Boot project interactively
+  template        List and preview team templates
   preset          Save, edit and share optional project defaults
   update          Update this installation using its original method
   doctor          Check local tools and ports without running a build
@@ -143,6 +144,7 @@ Update later: springkit update";
 pub const INIT_HELP: &str = "\
 Usage: springkit init [--preset NAME] [OPTIONS]
 
+  --template NAME      Shared name in .springkit/templates or path like ./team.json
   --from DIR           Reuse settings from a local Maven or Gradle project
   --name NAME          Project name and default artifact ID
   --artifact ID        Override the artifact ID
