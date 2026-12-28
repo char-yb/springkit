@@ -15,6 +15,8 @@ use std::{ffi::OsString, path::PathBuf, time::Duration};
 pub struct Options {
     #[arg(long)]
     preset: Option<String>,
+    #[arg(long, conflicts_with = "preset")]
+    from: Option<PathBuf>,
     #[command(flatten)]
     pub settings: Preset,
     #[arg(long)]
@@ -39,6 +41,9 @@ impl Options {
         );
         if let Some(name) = &self.preset {
             self.settings = preset::load(name)?.overlay(self.settings);
+        }
+        if let Some(dir) = &self.from {
+            self.settings = crate::deps::settings(dir, self.settings)?;
         }
         if self.settings != Preset::default() {
             self.settings.validate()?;

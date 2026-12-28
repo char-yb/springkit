@@ -108,3 +108,14 @@ fn headless_init_explains_flags_and_rejects_unsafe_inputs_offline() {
         assert!(!String::from_utf8_lossy(&out.stderr).contains("interactive terminal"));
     }
 }
+
+#[test]
+fn copy_rejects_ambiguous_sources_before_network_access() {
+    let dir = tempfile::tempdir().unwrap();
+    for name in ["pom.xml", "build.gradle"] {
+        std::fs::write(dir.path().join(name), "").unwrap();
+    }
+    let result = run(&["init", "--from", dir.path().to_str().unwrap(), "--dry-run"]);
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("Expected exactly one"));
+}

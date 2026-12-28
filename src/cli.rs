@@ -143,6 +143,7 @@ Update later: springkit update";
 pub const INIT_HELP: &str = "\
 Usage: springkit init [--preset NAME] [OPTIONS]
 
+  --from DIR           Reuse settings from a local Maven or Gradle project
   --name NAME          Project name and default artifact ID
   --artifact ID        Override the artifact ID
   --build TYPE         maven, gradle or gradle-kotlin
@@ -160,7 +161,7 @@ Usage: springkit init [--preset NAME] [OPTIONS]
 Load editable defaults saved with springkit preset save NAME.
 
 Create a Spring Boot project using Spring Initializr.
-Requires an interactive terminal and internet access.
+Requires internet access. Interactive mode requires a terminal.
 
   ↑ ↓     Move through rows or scroll
   ← →     Move between panes, navigate choices or move the text cursor

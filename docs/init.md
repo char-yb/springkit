@@ -115,3 +115,16 @@ springkit init --preset backend --name order-api --no-interactive
 The second example requires a saved `backend` preset. It downloads and scans a temporary project, prints the report to stderr and exits unsuccessfully without saving. To explicitly accept the report, including potential advisories and incomplete coverage, rerun with `--no-interactive --accept-warnings`. This accepts the new scan on that run. Download, extraction and scan errors still stop generation. No build scripts run.
 
 Use `--parent DIR` for an existing parent. The name also sets the artifact ID unless you pass `--artifact ID`. Explicit options override the preset, including replacing its entire dependency list. Omit both mode flags to edit the proposed settings in the TUI. Run `springkit init --help` for all options. Existing destinations are never replaced.
+
+## Reuse a local project
+
+Since v0.4.7, point `--from` at a single module with one regular `pom.xml`, `build.gradle` or `build.gradle.kts`.
+
+```sh
+springkit init --from ../order-api --name payment-api --dry-run
+springkit init --from ../order-api --name payment-api --package dev.example.payment
+```
+
+SpringKit reads the build type, literal Boot parent or plugin version, group and Java version (Maven `java.version` or Gradle `JavaLanguageVersion.of`). A single `*Application.java`, `.kt` or `.groovy` under `src/main` supplies language and package. Renaming keeps the original package unless you override it. Check defaults when a setting is missing. Supply both `--language` and `--package` to skip source discovery.
+
+SpringKit matches direct non-test coordinates locally against the requested Boot catalog. It reports unmatched entries and skips version pins, custom plugins, source files and project configuration. It never runs the build. Use `--boot` for an unavailable version and `--dependencies` to replace the inferred list. Choose one source per request. Generation sends the resulting settings to Spring Initializr.

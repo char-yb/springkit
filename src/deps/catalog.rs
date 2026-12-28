@@ -3,7 +3,7 @@ use crate::initializr::{Api, Catalog, Dependency};
 use anyhow::{Context, Result, ensure};
 use std::time::Duration;
 
-fn boot_version(block: &Block) -> Result<&str> {
+pub(super) fn boot_version(block: &Block) -> Result<&str> {
     let message = "Expected a literal Spring Boot version (X.Y.Z) in the Maven starter parent or Gradle plugins block";
     let version = block.boot.as_deref().context(message)?;
     let mut components = version.split('.');
@@ -15,7 +15,7 @@ fn boot_version(block: &Block) -> Result<&str> {
     Ok(version)
 }
 
-fn load(version: &str) -> Result<(Api, Catalog)> {
+pub(super) fn load(version: &str) -> Result<(Api, Catalog)> {
     println!("Spring Boot {version} · Initializr catalog");
     let api = Api::new("https://start.spring.io".into(), Duration::from_secs(15))?;
     let catalog = api
@@ -25,7 +25,7 @@ fn load(version: &str) -> Result<(Api, Catalog)> {
 }
 
 impl Dependency {
-    fn coordinate(&self) -> String {
+    pub(super) fn coordinate(&self) -> String {
         format!("{}:{}", self.group_id, self.artifact_id)
     }
 

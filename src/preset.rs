@@ -53,29 +53,29 @@ pub struct Preset {
     /// maven, gradle or gradle-kotlin
     #[arg(long)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    build: Option<String>,
+    pub(crate) build: Option<String>,
     /// java, kotlin or groovy
     #[arg(long)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    language: Option<String>,
+    pub(crate) language: Option<String>,
     /// Java LTS version
     #[arg(long)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    java: Option<String>,
+    pub(crate) java: Option<String>,
     /// Exact Initializr Spring Boot version
     #[arg(long)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    boot: Option<String>,
+    pub(crate) boot: Option<String>,
     #[arg(long)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    group: Option<String>,
+    pub(crate) group: Option<String>,
     #[arg(long)]
     #[serde(skip_serializing_if = "Option::is_none")]
-    package: Option<String>,
+    pub(crate) package: Option<String>,
     /// Comma-separated Initializr IDs
     #[arg(long, value_delimiter = ',')]
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    dependencies: Vec<String>,
+    pub(crate) dependencies: Vec<String>,
     /// Comma-separated services such as postgres:15432,redis
     #[arg(long, value_delimiter = ',')]
     #[serde(skip_serializing_if = "Vec::is_empty")]

@@ -1,5 +1,7 @@
 //! Inspect and edit direct dependencies without evaluating build scripts.
 mod catalog;
+mod copy;
+pub use copy::settings;
 
 pub enum Action {
     Inspect,
@@ -214,10 +216,10 @@ fn gradle(source: &str) -> Result<Block> {
     Ok(out)
 }
 
-pub fn run(action: Action) -> Result<()> {
+fn read_build(dir: &Path) -> Result<(std::path::PathBuf, String, Block)> {
     let mut files = Vec::new();
     for name in ["pom.xml", "build.gradle", "build.gradle.kts"] {
-        let path = Path::new(name);
+        let path = dir.join(name);
         match path.symlink_metadata() {
             Ok(meta) => {
                 ensure!(
@@ -232,15 +234,21 @@ pub fn run(action: Action) -> Result<()> {
     }
     ensure!(
         files.len() == 1,
-        "Expected exactly one pom.xml, build.gradle or build.gradle.kts in the current directory"
+        "Expected exactly one pom.xml, build.gradle or build.gradle.kts in the project directory"
     );
-    let file = files[0];
-    let source = fs::read_to_string(file)?;
-    let block = if file == Path::new("pom.xml") {
+    let file = files.remove(0);
+    let source = fs::read_to_string(&file)?;
+    let block = if file.ends_with("pom.xml") {
         maven(&source)?
     } else {
         gradle(&source)?
     };
+    Ok((file, source, block))
+}
+
+pub fn run(action: Action) -> Result<()> {
+    let (path, source, block) = read_build(Path::new(""))?;
+    let file = path.as_path();
     println!("{} (direct declarations only)", file.display());
     if matches!(action, Action::Inspect) {
         for entry in block.entries {
