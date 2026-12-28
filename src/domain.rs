@@ -119,13 +119,7 @@ impl Draft {
             Setting::GroupId | Setting::Name | Setting::ArtifactId if s.trim().is_empty() => {
                 Some("Required")
             }
-            Setting::ArtifactId
-                if !s.starts_with(|c: char| c.is_ascii_alphanumeric())
-                    || s.ends_with('.')
-                    || !s
-                        .bytes()
-                        .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c)) =>
-            {
+            Setting::ArtifactId if !valid_artifact(s) => {
                 Some("Start with a letter or digit. Use A-Z, 0-9, . _ - and no final dot")
             }
             Setting::PackageName
@@ -159,6 +153,13 @@ impl Draft {
         }
         form
     }
+}
+
+pub fn valid_artifact(s: &str) -> bool {
+    s.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && !s.ends_with('.')
+        && s.bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
 }
 
 pub fn identifier(s: &str, language: &str) -> bool {

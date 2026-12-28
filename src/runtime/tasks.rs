@@ -96,18 +96,7 @@ impl Tasks {
             };
             let dest = app.destination();
             let build = app.draft.get(Setting::Build).to_owned();
-            self.extraction = Some(thread::spawn(move || {
-                let file = match build.as_str() {
-                    "gradle-project" => "build.gradle",
-                    "gradle-project-kotlin" => "build.gradle.kts",
-                    "maven-project" => "pom.xml",
-                    _ => bail!("Unsupported build type: {build}"),
-                };
-                let stage = project::prepare(&dest, &bytes, file, project::MAX_EXPANDED)?;
-                let path = stage.path().join(file);
-                let manifest = read_manifest(&path)?;
-                Ok((stage, manifest))
-            }));
+            self.extraction = Some(thread::spawn(move || extract(&dest, &bytes, &build)));
         }
         if !self.extraction.as_ref()?.is_finished() {
             return None;
@@ -153,6 +142,23 @@ impl Drop for Tasks {
     fn drop(&mut self) {
         self.cancel();
     }
+}
+
+pub(crate) fn extract(
+    dest: &std::path::Path,
+    bytes: &[u8],
+    build: &str,
+) -> Result<(TempDir, String)> {
+    let file = match build {
+        "gradle-project" => "build.gradle",
+        "gradle-project-kotlin" => "build.gradle.kts",
+        "maven-project" => "pom.xml",
+        _ => bail!("Unsupported build type: {build}"),
+    };
+    let stage = project::prepare(dest, bytes, file, project::MAX_EXPANDED)?;
+    let path = stage.path().join(file);
+    let manifest = read_manifest(&path)?;
+    Ok((stage, manifest))
 }
 
 fn read_manifest(path: &std::path::Path) -> Result<String> {

@@ -102,3 +102,16 @@ SpringKit loads metadata at startup and checks dependencies when a Boot version 
 Confirmation sends an encoded form to Spring Initializr. A failed generation keeps the draft available for retry or editing. The archive is limited to 32 MiB, 128 MiB expanded and 4,096 entries. SpringKit checks paths, file types and the root build file in a private temporary directory. It publishes the directory without overwriting an existing file, folder or symlink.
 
 Next: [Inspect and edit the generated build](existing-projects.md).
+
+## Scripted generation
+
+Since v0.4.6, `--dry-run` reads the live Initializr catalog and release metadata, checks compatibility and prints the destination and request fields. It never downloads the ZIP or writes files.
+
+```sh
+springkit init --name order-api --language kotlin --build gradle-kotlin --dependencies web,data-jpa --dry-run
+springkit init --preset backend --name order-api --no-interactive
+```
+
+The second example requires a saved `backend` preset. It downloads and scans a temporary project, prints the report to stderr and exits unsuccessfully without saving. To explicitly accept the report, including potential advisories and incomplete coverage, rerun with `--no-interactive --accept-warnings`. This accepts the new scan on that run. Download, extraction and scan errors still stop generation. No build scripts run.
+
+Use `--parent DIR` for an existing parent. The name also sets the artifact ID unless you pass `--artifact ID`. Explicit options override the preset, including replacing its entire dependency list. Omit both mode flags to edit the proposed settings in the TUI. Run `springkit init --help` for all options. Existing destinations are never replaced.

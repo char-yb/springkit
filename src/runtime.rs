@@ -12,18 +12,17 @@ use anyhow::Result;
 use std::{path::PathBuf, time::Duration};
 
 mod folder;
-mod tasks;
+pub(crate) mod tasks;
 use tasks::{Tasks, completed, spawn};
 
-pub fn run(preset: Option<crate::preset::Preset>) -> Result<Option<PathBuf>> {
+pub fn run(options: &crate::init::Options) -> Result<Option<PathBuf>> {
     let (_session, mut screen) = Session::enter()?;
     let Some((api, mut draft, catalog)) = load(&mut screen)? else {
         return Ok(None);
     };
-    if let Some(preset) = &preset {
-        preset.populate(&mut draft)?;
-    }
+    options.configure(&mut draft)?;
     let mut app = App::new(draft);
+    app.parent = options.parent.clone();
     let mut tasks = Tasks::new(catalog);
     tasks.fetch(&app, &api);
     let mut targets = ui::Targets::default();
@@ -48,10 +47,7 @@ pub fn run(preset: Option<crate::preset::Preset>) -> Result<Option<PathBuf>> {
                 }
                 match effect {
                     Effect::SavePreset => {
-                        let services = preset
-                            .as_ref()
-                            .map(|p| p.docker.clone())
-                            .unwrap_or_default();
+                        let services = options.settings.docker.clone();
                         app.preset_notice =
                             crate::preset::capture(&mut screen, &app.draft, services)?;
                     }

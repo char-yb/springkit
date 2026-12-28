@@ -39,7 +39,7 @@ Click **Review** or press **Ctrl+R** from either pane. In Review, click **Genera
 
 In v0.3.0 and later, use **← / →** to switch panes and **↑ / ↓** to move between rows. You can also click fields, dependencies and footer actions, or scroll with the mouse wheel.
 
-Selected dependencies show `[v]`. In this [v0.4.5 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
+Selected dependencies show `[v]`. In this [v0.4.6 Kotlin walkthrough](docs/init.md), the search shows only Spring Data JPA, but Spring Web stays selected too.
 
 ![SpringKit shows two selected dependencies for order-api and one match for Spring Data JPA](docs/screenshots/dependencies.svg)
 
@@ -58,6 +58,16 @@ Prefer [Homebrew](docs/installation.md#homebrew), [Cargo](docs/installation.md#c
 | Monitor Actuator, follow logs or roll back an image | [Monitoring and recovery](docs/operations.md#monitor-a-local-application) |
 | Reuse settings or share them with a team | [Presets](docs/presets.md) |
 | Check tools, local ports and Redis | [Doctor](docs/doctor.md) |
+
+## Scripted generation
+
+Preview the exact Initializr request without opening a terminal UI or writing files.
+
+```sh
+springkit init --name order-api --build gradle-kotlin --language kotlin --dependencies web,data-jpa --dry-run
+```
+
+Use `--no-interactive` to download and check the project. Read the [report and save policy](docs/init.md#scripted-generation) before adding `--accept-warnings`. Plain `springkit init` still opens the TUI.
 
 ## Presets and Doctor
 

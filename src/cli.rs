@@ -3,7 +3,7 @@ use crate::deps::{Action, Edit};
 use std::ffi::OsString;
 
 pub enum Command {
-    Init(Option<String>),
+    Init(Vec<OsString>),
     Docker(Vec<OsString>),
     Deps(Action),
     DepsHelp,
@@ -20,21 +20,24 @@ impl Command {
             [arg] => match arg.to_str()? {
                 "inspect" => Some(Self::Deps(Action::Inspect)),
                 "deps" => Some(Self::DepsHelp),
-                "init" => Some(Self::Init(None)),
+                "init" => Some(Self::Init(args.to_vec())),
                 "help" | "--help" | "-h" => Some(Self::Help),
                 "--version" | "-V" => Some(Self::Version),
                 _ => None,
             },
+            [cmd, flag] if cmd == "init" && (flag == "--help" || flag == "-h") => {
+                Some(Self::InitHelp)
+            }
+            [cmd, first, ..] if cmd == "init" && first.to_str()?.starts_with('-') => {
+                Some(Self::Init(args.to_vec()))
+            }
             [first, second] => match (first.to_str()?, second.to_str()?) {
                 ("help", "docker") => Some(Self::Docker(vec!["--help".into()])),
                 ("deps", "check") => Some(Self::Deps(Action::Check(None))),
                 ("help", "deps") | ("deps", "--help" | "-h") => Some(Self::DepsHelp),
-                ("help", "init") | ("init", "--help" | "-h") => Some(Self::InitHelp),
+                ("help", "init") => Some(Self::InitHelp),
                 _ => None,
             },
-            [cmd, flag, name] if cmd == "init" && flag == "--preset" => {
-                Some(Self::Init(Some(name.to_str()?.to_owned())))
-            }
             [cmd, action, value] if cmd == "deps" && (action == "search" || action == "check") => {
                 let value = value.to_str()?.trim();
                 if value.is_empty() || value.starts_with('-') {
@@ -138,7 +141,21 @@ Get started: springkit init
 Update later: springkit update";
 
 pub const INIT_HELP: &str = "\
-Usage: springkit init [--preset NAME]
+Usage: springkit init [--preset NAME] [OPTIONS]
+
+  --name NAME          Project name and default artifact ID
+  --artifact ID        Override the artifact ID
+  --build TYPE         maven, gradle or gradle-kotlin
+  --language LANG      java, kotlin or groovy
+  --java LTS           Java version
+  --boot VERSION       Exact Spring Boot version
+  --group ID           Group ID
+  --package NAME       Package name
+  --dependencies IDS   Comma-separated Initializr IDs replacing preset selections
+  --parent DIR         Existing destination folder
+  --dry-run            Validate and print settings without downloading a ZIP
+  --no-interactive     Generate without opening the TUI
+  --accept-warnings    Allow saving after the report with --no-interactive
 
 Load editable defaults saved with springkit preset save NAME.
 

@@ -90,3 +90,21 @@ fn unrelated_input_and_valid_tokens_get_no_correction() {
         assert!(!String::from_utf8_lossy(&run(args).stderr).contains("Did you mean"));
     }
 }
+
+#[test]
+fn headless_init_explains_flags_and_rejects_unsafe_inputs_offline() {
+    let help = run(&["init", "--help"]);
+    let help = String::from_utf8_lossy(&help.stdout);
+    for flag in ["--no-interactive", "--dry-run", "--accept-warnings"] {
+        assert!(help.contains(flag));
+    }
+    for args in [
+        &["init", "--accept-warnings"][..],
+        &["init", "--no-interactive", "--name", "../escape"],
+        &["init", "--dry-run", "--dependencies", "web,web"],
+    ] {
+        let out = run(args);
+        assert!(!out.status.success());
+        assert!(!String::from_utf8_lossy(&out.stderr).contains("interactive terminal"));
+    }
+}

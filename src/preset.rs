@@ -90,7 +90,28 @@ fn token(s: &str) -> bool {
 }
 
 impl Preset {
-    fn validate(&self) -> Result<()> {
+    pub fn overlay(self, settings: Self) -> Self {
+        Self {
+            build: settings.build.or(self.build),
+            language: settings.language.or(self.language),
+            java: settings.java.or(self.java),
+            boot: settings.boot.or(self.boot),
+            group: settings.group.or(self.group),
+            package: settings.package.or(self.package),
+            dependencies: if settings.dependencies.is_empty() {
+                self.dependencies
+            } else {
+                settings.dependencies
+            },
+            docker: if settings.docker.is_empty() {
+                self.docker
+            } else {
+                settings.docker
+            },
+        }
+    }
+
+    pub fn validate(&self) -> Result<()> {
         ensure!(
             self != &Self::default(),
             "Choose at least one preset setting"
@@ -362,24 +383,7 @@ fn change_settings(change: Change, destination: Destination) -> Result<()> {
         }
         return Ok(());
     }
-    base = Preset {
-        build: settings.build.or(base.build),
-        language: settings.language.or(base.language),
-        java: settings.java.or(base.java),
-        boot: settings.boot.or(base.boot),
-        group: settings.group.or(base.group),
-        package: settings.package.or(base.package),
-        dependencies: if settings.dependencies.is_empty() {
-            base.dependencies
-        } else {
-            settings.dependencies
-        },
-        docker: if settings.docker.is_empty() {
-            base.docker
-        } else {
-            settings.docker
-        },
-    };
+    base = base.overlay(settings);
     save(&file, &base, apply, destination)
 }
 
