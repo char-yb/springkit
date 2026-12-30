@@ -106,7 +106,7 @@ fn defaults(file: &Path, source: &str) -> Result<Preset> {
     Ok(p)
 }
 
-fn ids(block: &Block, catalog: &Catalog) -> Vec<String> {
+fn ids(block: &Block, catalog: &Catalog, notes: &mut Vec<String>) -> Vec<String> {
     let mut ids = Vec::new();
     for dep in &block.entries {
         if dep.scope.starts_with("test") {
@@ -123,13 +123,29 @@ fn ids(block: &Block, catalog: &Catalog) -> Vec<String> {
                 ids.push(id.clone());
             }
         } else {
-            eprintln!("Skipped {} (no unique Initializr ID)", dep.coordinate);
+            notes.push(format!(
+                "Skipped {} (no unique Initializr ID)",
+                dep.coordinate
+            ));
         }
     }
     ids
 }
 
 pub fn settings(dir: &Path, overrides: Preset) -> Result<Preset> {
+    let lookup = overrides.dependencies.is_empty();
+    let (settings, notes) = import(dir, overrides)?;
+    if lookup && let Some(version) = &settings.boot {
+        println!("Spring Boot {version} · Initializr catalog");
+    }
+    for note in notes {
+        eprintln!("{note}");
+    }
+    Ok(settings)
+}
+
+pub fn import(dir: &Path, overrides: Preset) -> Result<(Preset, Vec<String>)> {
+    let mut notes = Vec::new();
     let (file, source, block) = read_build(dir)?;
     let mut p = defaults(&file, &source)?.overlay(overrides);
     if p.boot.is_none() {
@@ -140,20 +156,18 @@ pub fn settings(dir: &Path, overrides: Preset) -> Result<Preset> {
             p.language.get_or_insert(language);
             p.package.get_or_insert(package);
         } else {
-            eprintln!(
-                "Application class not found. Specify --language and --package or review defaults."
-            );
+            notes.push("Application class not found. Review language and package.".into());
         }
     }
     p.validate()?;
     if p.dependencies.is_empty() {
-        let (_, catalog) = catalog::load(p.boot.as_deref().unwrap())?;
-        p.dependencies = ids(&block, &catalog);
+        let (_, catalog) = catalog::fetch(p.boot.as_deref().unwrap())?;
+        p.dependencies = ids(&block, &catalog, &mut notes);
     }
     if block.partial {
-        eprintln!("Partial build parse. Review the inferred settings.");
+        notes.push("Partial build parse. Review the inferred settings.".into());
     }
-    Ok(p)
+    Ok((p, notes))
 }
 
 #[cfg(test)]
@@ -190,7 +204,7 @@ mod tests {
         )
         .unwrap();
         let block=super::super::gradle("dependencies {\n implementation 'g:web'\n implementation 'g:web'\n testImplementation 'g:other'\n implementation 'private:library:1'\n}").unwrap();
-        assert_eq!(ids(&block, &catalog), ["web"]);
+        assert_eq!(ids(&block, &catalog, &mut Vec::new()), ["web"]);
     }
 
     #[test]

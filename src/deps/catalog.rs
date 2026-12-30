@@ -15,8 +15,12 @@ pub(super) fn boot_version(block: &Block) -> Result<&str> {
     Ok(version)
 }
 
-pub(super) fn load(version: &str) -> Result<(Api, Catalog)> {
+fn load(version: &str) -> Result<(Api, Catalog)> {
     println!("Spring Boot {version} · Initializr catalog");
+    fetch(version)
+}
+
+pub(super) fn fetch(version: &str) -> Result<(Api, Catalog)> {
     let api = Api::new("https://start.spring.io".into(), Duration::from_secs(15))?;
     let catalog = api
         .catalog(version)

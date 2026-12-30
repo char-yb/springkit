@@ -12,9 +12,10 @@ pub enum Action {
     Show { name: String },
 }
 
-fn directory() -> Result<&'static Path> {
-    let dir = Path::new(".springkit/templates");
-    for path in [Path::new(".springkit"), dir] {
+fn directory(root: &Path) -> Result<std::path::PathBuf> {
+    let base = root.join(".springkit");
+    let dir = base.join("templates");
+    for path in [&base, &dir] {
         match path.symlink_metadata() {
             Ok(meta) => ensure!(
                 meta.is_dir(),
@@ -33,41 +34,51 @@ pub fn load(name: &str) -> Result<Preset> {
     if file.extension().is_some_and(|ext| ext == "json") && file.components().count() > 1 {
         return read(file);
     }
+    named(Path::new(""), name)
+}
+
+pub(crate) fn named(root: &Path, name: &str) -> Result<Preset> {
     ensure!(
         token(name),
         "Expected a template name or an explicit path such as ./team.json"
     );
-    read(&directory()?.join(format!("{name}.json")))
+    read(&directory(root)?.join(format!("{name}.json")))
 }
 
 pub fn run(action: Action) -> Result<()> {
     match action {
         Action::Show { name } => print!("{}", json(&load(&name)?)?),
         Action::List => {
-            let dir = directory()?;
-            let mut names = Vec::new();
-            if dir.try_exists()? {
-                for entry in fs::read_dir(dir)? {
-                    let entry = entry?;
-                    if entry.file_type()?.is_file()
-                        && let Some(name) = entry
-                            .file_name()
-                            .to_str()
-                            .and_then(|f| f.strip_suffix(".json"))
-                            .filter(|s| token(s))
-                    {
-                        names.push(name.to_owned());
-                    }
-                }
-            }
+            let names = names(Path::new(""))?;
             if names.is_empty() {
-                println!("No templates in {}", dir.display());
+                println!("No templates in .springkit/templates");
             }
-            names.sort();
+
             for name in names {
                 println!("{name}");
             }
         }
     }
     Ok(())
+}
+
+pub(crate) fn names(root: &Path) -> Result<Vec<String>> {
+    let dir = directory(root)?;
+    let mut names = Vec::new();
+    if dir.try_exists()? {
+        for entry in fs::read_dir(dir)? {
+            let entry = entry?;
+            if entry.file_type()?.is_file()
+                && let Some(name) = entry
+                    .file_name()
+                    .to_str()
+                    .and_then(|f| f.strip_suffix(".json"))
+                    .filter(|s| token(s))
+            {
+                names.push(name.to_owned());
+            }
+        }
+    }
+    names.sort();
+    Ok(names)
 }

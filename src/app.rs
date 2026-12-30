@@ -33,6 +33,7 @@ pub enum Key {
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum Mode {
     Browse,
+    Sources(Source),
     Edit,
     Folder { from_review: bool },
     Choose,
@@ -45,8 +46,15 @@ pub enum Mode {
     Discard,
 }
 
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub enum Source {
+    Project,
+    Templates,
+}
+
 #[derive(Debug, PartialEq)]
 pub enum Effect {
+    Open(Source),
     None,
     Fetch,
     PickFolder,
@@ -182,6 +190,17 @@ impl App {
         Effect::None
     }
 
+    pub fn apply_source(&mut self, draft: Draft) {
+        self.draft = draft;
+        self.mode = Mode::Browse;
+        self.row = 0;
+        self.scroll = 0;
+        self.query.clear();
+        self.dependencies_focused = false;
+        self.destination_error = None;
+        self.refresh();
+    }
+
     fn refresh(&mut self) -> Effect {
         self.generation += 1;
         self.allowed = None;
@@ -192,9 +211,16 @@ impl App {
 
     pub fn key(&mut self, k: Key) -> Effect {
         self.preset_notice = None;
+        if matches!(self.mode, Mode::Browse | Mode::Sources(_) | Mode::Review) {
+            match k {
+                Char('i' | 'I') => return Effect::Open(Source::Project),
+                Char('t' | 'T') => return Effect::Open(Source::Templates),
+                _ => {}
+            }
+        }
         if k == Review {
             let effect = match self.mode {
-                Mode::Browse | Mode::Search => Effect::None,
+                Mode::Browse | Mode::Sources(_) | Mode::Search => Effect::None,
                 Mode::Choose | Mode::Edit => self.key(Enter),
                 Mode::Folder { .. } => return Effect::ApplyFolder,
                 _ => return Effect::None,
@@ -206,7 +232,9 @@ impl App {
         if self.mode == Mode::Review && matches!(k, Char('s' | 'S')) {
             return Effect::SavePreset;
         }
-        if matches!(self.mode, Mode::Browse | Mode::Review) && matches!(k, Char('p' | 'P')) {
+        if matches!(self.mode, Mode::Browse | Mode::Sources(_) | Mode::Review)
+            && matches!(k, Char('p' | 'P'))
+        {
             self.mode = Mode::Folder {
                 from_review: self.mode == Mode::Review,
             };
@@ -298,6 +326,17 @@ impl App {
                     _ => {}
                 }
             }
+            Mode::Sources(source) => match k {
+                Left => self.mode = Mode::Sources(Source::Project),
+                Right => self.mode = Mode::Sources(Source::Templates),
+                Enter => return Effect::Open(source),
+                Up | Esc => self.mode = Mode::Browse,
+                Down => {}
+                _ => {
+                    self.mode = Mode::Browse;
+                    return self.browse(k);
+                }
+            },
             Mode::Browse => return self.browse(k),
         }
         Effect::None
@@ -350,7 +389,10 @@ impl App {
                 self.dependency_key(k);
             }
             Up => self.row = self.row.saturating_sub(1),
-            Down => self.row = (self.row + 1).min(self.draft.fields.len() - 1),
+            Down if self.row + 1 == self.draft.fields.len() => {
+                self.mode = Mode::Sources(Source::Project)
+            }
+            Down => self.row += 1,
             Char('r' | 'R') => self.draft.reset(self.draft.fields[self.row].key),
             Enter => {
                 let field = &self.draft.fields[self.row];

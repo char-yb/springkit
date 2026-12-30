@@ -177,6 +177,8 @@ Requires internet access. Interactive mode requires a terminal.
   Wheel   Move through the pane under the pointer
   Ctrl+R  Apply the current edit and open Review from either pane
   G       Generate from Review (Enter also works)
+  I       Browse local projects and preview settings
+  T       Browse team templates in .springkit/templates
   S       Save reusable settings from Review
   P       Choose the parent folder (default: current directory)
   Tab     Switch panes or browse folders in the folder editor

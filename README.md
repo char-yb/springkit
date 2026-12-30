@@ -33,6 +33,8 @@ When a new version is available, run [`springkit update`](docs/installation.md#u
 
 Starting with v0.4.1, SpringKit suggests corrections for mistyped commands and options. For example, `springkit --vrsion` suggests `--version` without running it.
 
+In the development build, press **I** for **Import project** or **T** for **Team templates**. [Preview and apply settings](docs/init.md#load-settings-in-the-tui) from either pane or Review.
+
 Confirm **Package** with **Enter** to move to Dependencies. Press **/** to search and **Space** to select a dependency.
 
 Click **Review** or press **Ctrl+R** from either pane. In Review, click **Generate** or press **Enter** or **G**. **P** changes the destination. SpringKit saves to `./<artifactId>` by default and never overwrites an existing project.

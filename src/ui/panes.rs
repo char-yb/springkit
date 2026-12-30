@@ -1,7 +1,8 @@
 use super::*;
 
 pub(super) fn project(frame: &mut Frame, area: Rect, app: &App, targets: &mut Targets) {
-    let block = panel("1  Project".into(), !app.dependencies_focused);
+    let focused = !app.dependencies_focused && !matches!(app.mode, Mode::Sources(_));
+    let block = panel("1  Project".into(), focused);
     let inner = block.inner(area);
     frame.render_widget(block, area);
     if app.mode != Mode::Edit {
@@ -23,7 +24,7 @@ pub(super) fn project(frame: &mut Frame, area: Rect, app: &App, targets: &mut Ta
         if app.mode != Mode::Edit {
             targets.add(row, Key::Field(i));
         }
-        let active = i == app.row && !app.dependencies_focused;
+        let active = i == app.row && focused;
         let marker = if app.draft.error(field).is_some() {
             "!"
         } else if active {
@@ -79,7 +80,7 @@ pub(super) fn dependencies(frame: &mut Frame, area: Rect, app: &App, targets: &m
         if !app.dependencies_focused {
             targets.add(area.rows().next().unwrap(), Key::Tab);
         }
-        if app.mode == Mode::Browse {
+        if matches!(app.mode, Mode::Browse | Mode::Sources(_)) {
             targets.add(filter, Key::Char('/'));
         }
     }
@@ -105,7 +106,7 @@ pub(super) fn dependencies(frame: &mut Frame, area: Rect, app: &App, targets: &m
         search.set_style(focus(app.mode == Mode::Search)),
     );
     if rows.is_empty() {
-        if app.mode == Mode::Browse {
+        if matches!(app.mode, Mode::Browse | Mode::Sources(_)) {
             let first = list.rows().next().unwrap();
             if app.fetch_error.is_some() {
                 targets.add(first, Key::Char('r'));

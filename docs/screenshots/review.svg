@@ -64,6 +64,8 @@
 <text x="970" y="455" fill="#7be5f5" textLength="10" lengthAdjust="spacingAndGlyphs">│</text>
 <text x="20" y="475" fill="#7be5f5" textLength="960" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────────────────────────────╯</text>
 <text x="20" y="495" fill="#85ed80" textLength="650" lengthAdjust="spacingAndGlyphs">Check&#160;packages&#160;via&#160;Maven&#160;Central,&#160;deps.dev&#160;and&#160;OSV&#160;before&#160;saving.</text>
+<text x="20" y="515" fill="#7be5f5" textLength="160" lengthAdjust="spacingAndGlyphs" font-weight="bold">I&#160;Import&#160;project</text>
+<text x="210" y="515" fill="#7be5f5" textLength="160" lengthAdjust="spacingAndGlyphs" font-weight="bold">T&#160;Team&#160;templates</text>
 <rect x="20" y="520" width="180" height="20" fill="#85ed80"/>
 <text x="20" y="535" fill="#101418" textLength="180" lengthAdjust="spacingAndGlyphs" font-weight="bold">&#160;Enter/G&#160;Generate&#160;</text>
 <text x="200" y="535" fill="#7be5f5" textLength="410" lengthAdjust="spacingAndGlyphs" font-weight="bold">&#160;&#160;P&#160;Folder&#160;&#160;S&#160;Preset&#160;&#160;↑↓&#160;Scroll&#160;&#160;Esc&#160;Back</text>

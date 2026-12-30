@@ -1,10 +1,11 @@
 //! Rendering only. All input and I/O stay outside the view.
 mod panes;
+pub(crate) mod source;
 mod targets;
 use crate::app::Key;
 pub use targets::Targets;
 mod review;
-use crate::app::{App, Mode};
+use crate::app::{App, Mode, Source};
 use crate::domain::Setting;
 use panes::{dependencies, project};
 use ratatui::style::Styled;
@@ -93,7 +94,7 @@ fn draw_header(
     } else {
         destination
     };
-    if matches!(app.mode, Mode::Browse | Mode::Review) {
+    if matches!(app.mode, Mode::Browse | Mode::Sources(_) | Mode::Review) {
         targets.add(
             Rect::new(text.x, text.y + label_row, label.width() as u16, 1),
             Key::Char('p'),
@@ -134,7 +135,12 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
     }
     // Keep Generate away from the Review click target to avoid double-click generation.
     let help = match app.mode {
-        Mode::Browse | Mode::Edit | Mode::Choose | Mode::Search | Mode::Folder { .. } => {
+        Mode::Browse
+        | Mode::Sources(_)
+        | Mode::Edit
+        | Mode::Choose
+        | Mode::Search
+        | Mode::Folder { .. } => {
             let label = " Ctrl+R Review ";
             let [hints, button] = Layout::horizontal([
                 Constraint::Fill(1),
@@ -305,6 +311,7 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
                 project(frame, body, app, targets);
             }
             match app.mode {
+                Mode::Sources(_) => "←→ Pick  Enter Open  ↑",
                 Mode::Edit if app.draft.fields[app.row].key == Setting::PackageName => {
                     if help.width < 36 {
                         "Enter Next  Esc Cancel"
@@ -402,7 +409,38 @@ pub fn draw(frame: &mut Frame, app: &App, targets: &mut Targets) -> usize {
         );
     }
     targets.shortcuts(help, hint);
-    frame.render_widget(Paragraph::new(note).wrap(Wrap { trim: true }), status);
+    if matches!(app.mode, Mode::Browse | Mode::Sources(_) | Mode::Review) {
+        let [info, actions] = Layout::vertical([Constraint::Length(1); 2]).areas(status);
+        let buttons = "I Import project   T Team templates";
+        targets.labels(
+            actions,
+            buttons,
+            &[
+                ("I Import project", Char('i')),
+                ("T Team templates", Char('t')),
+            ],
+        );
+        let style = |source| {
+            if app.mode == Mode::Sources(source) {
+                focus(true)
+            } else {
+                Style::new().fg(ACCENT).bold()
+            }
+        };
+        line(
+            frame,
+            actions,
+            0,
+            Line::from(vec![
+                "I Import project".set_style(style(Source::Project)),
+                "   ".into(),
+                "T Team templates".set_style(style(Source::Templates)),
+            ]),
+        );
+        frame.render_widget(Paragraph::new(note), info);
+    } else {
+        frame.render_widget(Paragraph::new(note).wrap(Wrap { trim: true }), status);
+    }
     line(frame, help, 0, hint.bold().fg(ACCENT));
     scroll
 }

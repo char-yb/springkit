@@ -2,7 +2,7 @@
 mod catalog;
 mod copy;
 mod updates;
-pub use copy::settings;
+pub use copy::{import, settings};
 
 pub enum Action {
     Inspect,

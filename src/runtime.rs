@@ -12,6 +12,7 @@ use anyhow::Result;
 use std::{path::PathBuf, time::Duration};
 
 mod folder;
+pub(crate) mod source;
 pub(crate) mod tasks;
 use tasks::{Tasks, completed, spawn};
 
@@ -23,6 +24,7 @@ pub fn run(options: &crate::init::Options) -> Result<Option<PathBuf>> {
     options.configure(&mut draft)?;
     let mut app = App::new(draft);
     app.parent = options.parent.clone();
+    let mut services = options.settings.docker.clone();
     let mut tasks = Tasks::new(catalog);
     tasks.fetch(&app, &api);
     let mut targets = ui::Targets::default();
@@ -46,10 +48,18 @@ pub fn run(options: &crate::init::Options) -> Result<Option<PathBuf>> {
                         .map(|e| e.to_string());
                 }
                 match effect {
+                    Effect::Open(kind) => match source::pick(&mut screen, kind, &app.draft)? {
+                        source::Outcome::Quit => return Ok(None),
+                        source::Outcome::Cancel => {}
+                        source::Outcome::Apply(draft, docker) => {
+                            app.apply_source(draft);
+                            services = docker;
+                            tasks.fetch(&app, &api);
+                        }
+                    },
                     Effect::SavePreset => {
-                        let services = options.settings.docker.clone();
                         app.preset_notice =
-                            crate::preset::capture(&mut screen, &app.draft, services)?;
+                            crate::preset::capture(&mut screen, &app.draft, services.clone())?;
                     }
                     Effect::PickFolder => {
                         match folder::pick() {

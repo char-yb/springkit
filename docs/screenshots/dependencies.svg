@@ -103,6 +103,8 @@
 <text x="20" y="475" fill="#607384" textLength="440" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────╯</text>
 <text x="460" y="475" fill="#7be5f5" textLength="520" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────╯</text>
 <text x="20" y="495" fill="#c7d2db" textLength="320" lengthAdjust="spacingAndGlyphs">↑↓&#160;Move&#160;&#160;&#160;Tab&#160;Project&#160;&#160;&#160;→&#160;Review</text>
+<text x="20" y="515" fill="#7be5f5" textLength="160" lengthAdjust="spacingAndGlyphs" font-weight="bold">I&#160;Import&#160;project</text>
+<text x="210" y="515" fill="#7be5f5" textLength="160" lengthAdjust="spacingAndGlyphs" font-weight="bold">T&#160;Team&#160;templates</text>
 <text x="20" y="535" fill="#7be5f5" textLength="610" lengthAdjust="spacingAndGlyphs" font-weight="bold">Space&#160;Pick&#160;&#160;/&#160;Find&#160;&#160;Enter&#160;Review&#160;&#160;←&#160;Project&#160;&#160;Esc&#160;Clear&#160;/&#160;Exit</text>
 <rect x="830" y="520" width="150" height="20" fill="#7be5f5"/>
 <text x="830" y="535" fill="#101418" textLength="150" lengthAdjust="spacingAndGlyphs" font-weight="bold">&#160;Ctrl+R&#160;Review&#160;</text>

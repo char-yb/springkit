@@ -561,3 +561,39 @@ fn direct_review_commits_edits_and_respects_generation_checks() {
     assert_eq!(app.key(Char('g')), Effect::None);
     assert_eq!(app.mode, Mode::Consent);
 }
+
+#[test]
+fn source_shortcuts_are_clickable_in_both_panes_and_review() {
+    let mut app = App::new(sample());
+    for width in [40, 96] {
+        for (mode, deps) in [
+            (Mode::Browse, false),
+            (Mode::Browse, true),
+            (Mode::Review, false),
+        ] {
+            app.mode = mode;
+            app.dependencies_focused = deps;
+            let hit = targets(&app, width, 12);
+            for key in [Char('i'), Char('t')] {
+                assert!((0..width).any(|x| hit.click((x, 10).into()) == Some(key)));
+            }
+        }
+    }
+}
+
+#[test]
+fn arrow_keys_reach_both_sources_without_a_shortcut() {
+    let mut app = App::new(sample());
+    app.row = app.draft.fields.len() - 1;
+    app.key(Down);
+    assert_eq!(app.key(Enter), Effect::Open(crate::app::Source::Project));
+    app.key(Right);
+    assert_eq!(app.key(Enter), Effect::Open(crate::app::Source::Templates));
+    app.key(Up);
+    assert_eq!(app.mode, Mode::Browse);
+    assert_eq!(app.row, app.draft.fields.len() - 1);
+    app.key(Enter);
+    app.key(Char('i'));
+    app.key(Char('t'));
+    assert!(app.input.ends_with("it"));
+}

@@ -12,6 +12,17 @@ springkit init
 
 This walkthrough creates a Kotlin service called `order-api` with Gradle Kotlin DSL, Spring Web and Spring Data JPA. The examples show a 96 × 26 terminal. Available versions, defaults and advisories change over time.
 
+## Load settings in the TUI
+
+In the development build, open `springkit init` and choose a footer action from Project, Dependencies or Review. You can also press **↓** past the last Project field, then **← / →** and **Enter**.
+
+- **I Import project** opens a folder browser. Open a module with one Maven or Gradle build file and select **Preview this project**. See [what gets copied](#reuse-a-local-project).
+- **T Team templates** lists [named templates](presets.md#team-templates) from `.springkit/templates` under the displayed folder. Navigate to a different repository root to see its templates.
+
+Use **← / →** or **Tab** to switch tabs, **↑ / ↓** or the wheel to move, and **Enter** or a click to open a row. Choose `../` to go up. **Esc** backs out of a preview or closes the browser without applying changes.
+
+Check the preview, including any skipped dependencies. Press **Enter** or click **Apply** to update the draft. Project imports replace dependency selections. Templates replace them when they specify a nonempty list. Other fields keep their current values unless supplied by the source. Check the package before generating. The name, artifact and destination stay yours. SpringKit rechecks compatibility and leaves the source untouched. Docker services remain optional.
+
 ### 1. Configure the project
 
 ![SpringKit starts with the Build field highlighted in Project and the dependency catalog on the right.](screenshots/project.svg)
